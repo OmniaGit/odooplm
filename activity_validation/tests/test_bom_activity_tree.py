@@ -61,6 +61,12 @@ class BomActivityTreeMixin(PlmEntityCreator):
         self._bom(self.sub_1, [(self.prt_1, 3), (self.sub_2, 1)])
         self._bom(self.sub_2, [(self.prt_2, 4)])
 
+    def _kit(self):
+        """A second bill of the assembly, a kit: ASM (kit) > KIT1"""
+        self.kit_1 = self.create_product_product("Kit 1", "BAT-KIT-1")
+        self.kit_1.name = "Kit 1"
+        self.bom_kit = self._bom(self.asm, [(self.kit_1, 1)], bom_type="phantom")
+
 
 @tagged("-standard", "odoo_plm_activity_overview")
 class TestBomActivityTree(TransactionCase, BomActivityTreeMixin):
@@ -125,6 +131,18 @@ class TestBomActivityTree(TransactionCase, BomActivityTreeMixin):
         late = {a["summary"]: a["late"] for a in prt_1["activities"]}
         self.assertEqual(late, {"late": True, "late but done": False, "in time": False})
 
+    def test_a_done_activity_is_listed(self):
+        """keep_done: an activity closed with its feedback is archived, and
+        still listed as done"""
+        self._activity(self.prt_1, "closed").action_feedback(feedback="ok")
+        self._activity(self.prt_1, "still open")
+        prt_1 = self._node(
+            self.tree.get_tree_data("product.product", self.asm.id)["root"], "BAT-PRT-1"
+        )
+        listed = {a["summary"]: (a["state"], a["active"]) for a in prt_1["activities"]}
+        self.assertEqual(listed, {"closed": ("done", False), "still open": ("draft", True)})
+        self.assertTrue(prt_1["has_activities"])
+
     def test_other_activity_types_are_not_listed(self):
         self._activity(self.prt_1, "a todo", xml_id="mail.mail_activity_data_todo")
         self._activity(
@@ -138,7 +156,11 @@ class TestBomActivityTree(TransactionCase, BomActivityTreeMixin):
     def test_a_product_without_bill_is_only_its_root(self):
         data = self.tree.get_tree_data("product.product", self.prt_1.id)
         self.assertEqual(data["root"]["children"], [])
-        self.assertIn("exception", data["states"])
+        self.assertIn("exception", dict(data["states"]))
+        self.assertEqual(data["states"][0][0], "draft")
+        self.assertEqual(
+            data["activity_type_id"], self.env.ref("plm.mail_activity_plm_activity").id
+        )
 
     def test_a_bill_containing_itself_stops(self):
         """mrp refuses a bill whose line is its own product, so the cycle is
@@ -153,6 +175,28 @@ class TestBomActivityTree(TransactionCase, BomActivityTreeMixin):
         self.assertEqual(
             [c["code"] for c in self._node(root, "BAT-SUB-2")["children"]], ["BAT-SUB-1"]
         )
+
+    def test_each_bill_carries_its_type(self):
+        self._kit()
+        root = self.tree.get_tree_data("product.template", self.asm.product_tmpl_id.id)["root"]
+        self.assertEqual(
+            sorted(bom["bom_type_code"] for bom in root["children"]), ["normal", "phantom"]
+        )
+
+    def test_a_bill_opens_with_only_itself(self):
+        self._kit()
+        root = self.tree.get_tree_data("mrp.bom", self.bom_kit.id)["root"]
+        self.assertEqual(root["code"], "BAT-ASM")
+        (bom,) = root["children"]
+        self.assertEqual(bom["bom_id"], self.bom_kit.id)
+        self.assertEqual([c["code"] for c in bom["children"]], ["BAT-KIT-1"])
+        action = self.bom_kit.action_open_bom_activity_overview()
+        self.assertEqual(action["params"], {"res_model": "mrp.bom", "res_id": self.bom_kit.id})
+
+    def test_the_forms_have_the_smart_button(self):
+        for model in ("product.template", "product.product", "mrp.bom"):
+            arch = self.env[model].get_views([(False, "form")])["views"]["form"]["arch"]
+            self.assertIn('name="action_open_bom_activity_overview"', arch, model)
 
     def test_only_products_open_the_page(self):
         with self.assertRaises(UserError):
@@ -203,8 +247,11 @@ class TestBomActivityTree(TransactionCase, BomActivityTreeMixin):
 class TestBomActivityOverviewTour(HttpCase, BomActivityTreeMixin):
     def test_the_overview_page(self):
         self._assembly()
+        self._kit()
         self._activity(self.prt_2, "Deep check", state="exception", days=-2)
         self._activity(self.prt_3, "Top check", state="in_progress")
+        self._activity(self.kit_1, "Kit check", state="in_progress")
+        self._activity(self.prt_3, "Old check").action_feedback(feedback="ok")
         self.start_tour(
             "/odoo/product.product/%s" % self.asm.id,
             "plm_bom_activity_overview_tour",

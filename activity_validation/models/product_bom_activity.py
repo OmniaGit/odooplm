@@ -32,3 +32,10 @@ class ProductTemplate(models.Model):
 
     def action_open_bom_activity_overview(self):
         return self.env["plm.bom.activity.tree"].action_open(self[:1])
+
+
+class MrpBom(models.Model):
+    _inherit = "mrp.bom"
+
+    def action_open_bom_activity_overview(self):
+        return self.env["plm.bom.activity.tree"].action_open(self[:1])

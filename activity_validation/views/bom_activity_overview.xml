@@ -2,7 +2,7 @@
 <odoo>
     <!-- Action menu of the product: the BoM Activity Overview page of its bills -->
     <record id="action_bom_activity_overview_product_product" model="ir.actions.server">
-        <field name="name">BoM Activity Overview</field>
+        <field name="name">Bom Activities Dashboard</field>
         <field name="model_id" ref="product.model_product_product" />
         <field name="binding_model_id" ref="product.model_product_product" />
         <field name="binding_view_types">form</field>
@@ -11,11 +11,60 @@
     </record>
 
     <record id="action_bom_activity_overview_product_template" model="ir.actions.server">
-        <field name="name">BoM Activity Overview</field>
+        <field name="name">Bom Activities Dashboard</field>
         <field name="model_id" ref="product.model_product_template" />
         <field name="binding_model_id" ref="product.model_product_template" />
         <field name="binding_view_types">form</field>
         <field name="state">code</field>
         <field name="code">action = records.action_open_bom_activity_overview()</field>
+    </record>
+
+    <!-- Smart button "BoM Activities" on the product, the template and the bill -->
+    <record id="product_template_form_view_bom_activities" model="ir.ui.view">
+        <field name="name">product.template.form.bom.activities</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="mrp.product_template_form_view_bom_button" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='bom_count']/parent::button" position="after">
+                <button class="oe_stat_button" name="action_open_bom_activity_overview" type="object"
+                        groups="mrp.group_mrp_user" icon="fa-tasks" invisible="bom_count == 0">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">BoM Activities</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_product_form_view_bom_activities" model="ir.ui.view">
+        <field name="name">product.product.form.bom.activities</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="mrp.product_product_form_view_bom_button" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='bom_count']/parent::button" position="after">
+                <button class="oe_stat_button" name="action_open_bom_activity_overview" type="object"
+                        groups="mrp.group_mrp_user" icon="fa-tasks" invisible="bom_count == 0">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">BoM Activities</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_bom_form_view_bom_activities" model="ir.ui.view">
+        <field name="name">mrp.bom.form.bom.activities</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view" />
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button class="oe_stat_button" name="action_open_bom_activity_overview" type="object"
+                        icon="fa-tasks">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">BoM Activities</span>
+                    </div>
+                </button>
+            </div>
+        </field>
     </record>
 </odoo>

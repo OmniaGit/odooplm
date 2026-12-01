@@ -9,7 +9,16 @@ import { standardActionServiceProps } from "@web/webclient/actions/action_servic
 import { PlmBomTree, PlmBomTreeIndent, foldAllBomTree } from "@plm/js/bom_tree/bom_tree";
 import { PlmProductActivities } from "./product_activities";
 
-const CLOSED_STATES = ["done", "cancel"];
+/** The icon of each PLM state on its counter; a state added later without
+ * one here gets fa-circle. */
+const STATE_ICONS = {
+    draft: "fa-pencil",
+    in_progress: "fa-play",
+    eco: "fa-exchange",
+    exception: "fa-bolt",
+    done: "fa-check",
+    cancel: "fa-times",
+};
 
 /**
  * BoM Activity Overview: the bills of a product on all their levels, each
@@ -29,14 +38,13 @@ export class BomActivityOverview extends Component {
         const context = this.props.action.context || {};
         this.resModel = params.res_model || context.active_model;
         this.resId = params.res_id || context.active_id;
-        // folded: {path: true} of the closed levels; open: {node key: true}
-        // of the codes whose activities are listed
+        // folded: {path: true} of the closed levels
         this.state = useState({
             data: null,
             onlyActivities: true,
             query: "",
+            bomType: "",
             folded: {},
-            open: {},
         });
         this.visibility = { key: null, rows: new Set(), matches: 0 };
         onWillStart(async () => {
@@ -74,11 +82,37 @@ export class BomActivityOverview extends Component {
         }
     }
 
-    /** The activities of the tree, each once (a product can be in several
-     * places). */
+    /** The types of the bills under the product: [{code, label}] */
+    get bomTypes() {
+        const types = new Map();
+        for (const child of this.root.children) {
+            if (child.bom_id && !types.has(child.bom_type_code)) {
+                types.set(child.bom_type_code, child.bom_type);
+            }
+        }
+        return [...types].map(([code, label]) => ({ code, label }));
+    }
+
+    /** A bill of the type selected, or any other row. */
+    typeShown(node) {
+        return !node.bom_id || !this.state.bomType || node.bom_type_code === this.state.bomType;
+    }
+
+    /** The product, then the bills of the type selected with all their levels. */
+    *walkShown() {
+        yield this.root;
+        for (const child of this.root.children) {
+            if (this.typeShown(child)) {
+                yield* this.walk(child);
+            }
+        }
+    }
+
+    /** The activities of the bills shown, each once (a product can be in
+     * several places). */
     get activities() {
         const byId = new Map();
-        for (const node of this.walk(this.root)) {
+        for (const node of this.walkShown()) {
             for (const activity of node.activities || []) {
                 byId.set(activity.id, activity);
             }
@@ -86,38 +120,34 @@ export class BomActivityOverview extends Component {
         return [...byId.values()];
     }
 
+    /** The counters of the page: one for each PLM state of the selection, in
+     * its order, then the late ones; a counter without activities is not
+     * shown. Each one opens the list of what it counts. */
     get summary() {
-        const activities = this.activities;
-        return [
-            {
-                key: "open",
-                state: "in_progress",
-                icon: "fa-play",
-                count: activities.filter((a) => !CLOSED_STATES.includes(a.state)).length,
-                label: _t("open"),
-            },
-            {
-                key: "late",
-                state: "exception",
-                icon: "fa-bell",
-                count: activities.filter((a) => a.late).length,
-                label: _t("late"),
-            },
-            {
-                key: "exception",
-                state: "exception",
-                icon: "fa-bolt",
-                count: activities.filter((a) => a.state === "exception").length,
-                label: _t("in exception"),
-            },
-            {
-                key: "done",
-                state: "done",
-                icon: "fa-check",
-                count: activities.filter((a) => a.state === "done").length,
-                label: _t("done"),
-            },
-        ];
+        const all = this.activities;
+        const items = this.state.data.states.map(([code, label]) => ({
+            key: code,
+            state: code,
+            icon: STATE_ICONS[code] || "fa-circle",
+            activities: all.filter((a) => a.state === code),
+            label,
+        }));
+        items.push({
+            key: "late",
+            state: "exception",
+            icon: "fa-bell",
+            activities: all.filter((a) => a.late),
+            label: _t("Late"),
+        });
+        const shown = [];
+        for (const item of items) {
+            item.count = item.activities.length;
+            item.title = _t("List the activities: %s", item.label);
+            if (item.count) {
+                shown.push(item);
+            }
+        }
+        return shown;
     }
 
     // ------------------------------------------------------ visibility
@@ -137,7 +167,7 @@ export class BomActivityOverview extends Component {
      * is shown when it matches, is under a match, or leads to one.
      */
     get visible() {
-        const key = `${this.query}|${this.state.onlyActivities}`;
+        const key = `${this.query}|${this.state.onlyActivities}|${this.state.bomType}`;
         if (this.visibility.key === key) {
             return this.visibility;
         }
@@ -150,7 +180,9 @@ export class BomActivityOverview extends Component {
                 matches++;
             }
             for (const child of node.children || []) {
-                found = deep(child) || found;
+                if (this.typeShown(child)) {
+                    found = deep(child) || found;
+                }
             }
             leadsToMatch.set(node, found);
             return found;
@@ -162,6 +194,7 @@ export class BomActivityOverview extends Component {
             const scope = !this.query || inMatch || this.matches(node);
             for (const child of node.children || []) {
                 if (
+                    this.typeShown(child) &&
                     (!this.state.onlyActivities || child.has_activities) &&
                     (scope || leadsToMatch.get(child))
                 ) {
@@ -190,9 +223,10 @@ export class BomActivityOverview extends Component {
     }
 
     get noActivityShown() {
-        return (
-            !this.query && this.state.onlyActivities && !this.root.has_activities
-        );
+        const shownHasActivities =
+            this.root.activities.length > 0 ||
+            this.root.children.some((child) => this.typeShown(child) && child.has_activities);
+        return !this.query && this.state.onlyActivities && !shownHasActivities;
     }
 
     // --------------------------------------------------------- actions
@@ -204,30 +238,14 @@ export class BomActivityOverview extends Component {
         this.state.query = "";
     }
 
+    onBomType(ev) {
+        this.state.bomType = ev.target.value;
+    }
+
     foldAll(fold) {
         this.state.folded = fold
             ? foldAllBomTree(this.nodes, { isVisible: (row) => this.isVisible(row) })
             : {};
-    }
-
-    toggleActivities(node) {
-        this.state.open[node.key] = !this.state.open[node.key];
-    }
-
-    /** Lists the activities of every code that has some, or hides them all
-     * when they are all listed already. */
-    toggleAllActivities() {
-        const nodes = [...this.walk(this.root)].filter(
-            (node) => node.activities && node.activities.length
-        );
-        const show = nodes.some((node) => !this.state.open[node.key]);
-        const open = {};
-        if (show) {
-            for (const node of nodes) {
-                open[node.key] = true;
-            }
-        }
-        this.state.open = open;
     }
 
     openProduct(node) {
@@ -248,19 +266,25 @@ export class BomActivityOverview extends Component {
         });
     }
 
-    /** The activity in its form, where its state changes; the page reloads
-     * when the dialog closes. */
-    openActivity(activity) {
-        return this.actionService.doAction(
-            {
-                type: "ir.actions.act_window",
-                res_model: "mail.activity",
-                res_id: activity.id,
-                views: [[false, "form"]],
-                target: "new",
-            },
-            { onClose: () => this.load() }
-        );
+    /** Odoo's activity list (the mail.activity list view, with the PLM state
+     * of activity_validation) on the activities a counter counts. */
+    openActivityList(item) {
+        return this.actionService.doAction({
+            type: "ir.actions.act_window",
+            name: _t("Activities of %(code)s: %(label)s", {
+                code: this.root.code,
+                label: item.label,
+            }),
+            res_model: "mail.activity",
+            domain: [["id", "in", item.activities.map((activity) => activity.id)]],
+            // the done activities are archived
+            context: { active_test: false },
+            views: [
+                [false, "list"],
+                [false, "form"],
+            ],
+            target: "current",
+        });
     }
 }
 

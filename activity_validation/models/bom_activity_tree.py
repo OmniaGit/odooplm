@@ -55,37 +55,47 @@ class PlmBomActivityTree(models.AbstractModel):
         return {
             "type": "ir.actions.client",
             "tag": "plm_bom_activity_overview",
-            "name": _("BoM Activity Overview"),
+            "name": _("Bom Activities Dashboard"),
             "params": {"res_model": record._name, "res_id": record.id},
         }
 
     @api.model
     def get_tree_data(self, res_model, res_id):
-        """What the BoM Activity Overview page shows for a product.product or a
-        product.template."""
-        if res_model not in ("product.product", "product.template"):
-            raise UserError(_("The BoM Activity Overview opens from a product."))
+        """What the BoM Activity Overview page shows for a product.product, a
+        product.template (all their bills) or a mrp.bom (that bill only)."""
+        if res_model not in ("product.product", "product.template", "mrp.bom"):
+            raise UserError(_("The Bom Activities Dashboard opens from a product or a bill."))
         record = self.env[res_model].browse(res_id).exists()
         if not record:
             raise UserError(_("This product does not exist anymore."))
-        product = (
-            record if res_model == "product.product" else record.product_variant_id
-        )
+        if res_model == "mrp.bom":
+            product = record.product_id or record.product_tmpl_id.product_variant_id
+            boms = record
+        elif res_model == "product.template":
+            product = record.product_variant_id
+            boms = record.bom_ids
+        else:
+            product = record
+            boms = product.bom_ids
         keys = count(1)
         root = self._product_node(product, next(keys))
         root["bom_count"] = 0
-        for bom in record.bom_ids if res_model == "product.template" else product.bom_ids:
+        for bom in boms:
             root["children"].append(self._bom_node(bom, keys))
             root["bom_count"] += 1
         self._set_activities(root)
         return {
             "root": root,
             "today": fields.Date.to_string(fields.Date.context_today(self)),
-            "states": dict(
-                self.env["mail.activity"]
+            # [[code, label]] in the order of the selection: a state added later
+            # by another module gets its own counter on the page
+            "states": [
+                list(item)
+                for item in self.env["mail.activity"]
                 ._fields["plm_state"]
                 ._description_selection(self.env)
-            ),
+            ],
+            "activity_type_id": self.env.ref("plm.mail_activity_plm_activity").id,
         }
 
     # ------------------------------------------------------------- nodes
@@ -113,6 +123,7 @@ class PlmBomActivityTree(models.AbstractModel):
             "bom_type": dict(bom._fields["type"]._description_selection(self.env)).get(
                 bom.type, bom.type
             ),
+            "bom_type_code": bom.type,
             "has_activities": False,
             "children": [],
         }
@@ -156,7 +167,8 @@ class PlmBomActivityTree(models.AbstractModel):
         product_nodes = [node for node in self._walk(root) if "product_id" in node]
         product_ids = {node["product_id"] for node in product_nodes}
         template_ids = {node["template_id"] for node in product_nodes}
-        activities = self.env["mail.activity"].search(
+        # a done activity of these types is archived (keep_done): read them too
+        activities = self.env["mail.activity"].with_context(active_test=False).search(
             [
                 ("activity_type_id", "in", self._activity_type_ids()),
                 "|",
@@ -206,6 +218,7 @@ class PlmBomActivityTree(models.AbstractModel):
                 and activity.date_deadline < today
                 and activity.plm_state not in CLOSED_STATES
             ),
+            "active": activity.active,
             "creator": activity.create_uid.name or "",
             "assigned": activity.user_id.name or "",
         }

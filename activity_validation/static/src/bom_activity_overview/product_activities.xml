@@ -16,39 +16,13 @@
                         <t t-else="" t-esc="part.text"/>
                     </t>
                 </span>
-                <button t-if="activities.length" type="button"
-                        t-attf-class="o_plm_pa_count o_plm_state_{{ topState }}"
-                        t-att-title="countTitle"
-                        t-on-click="() => props.onToggle and props.onToggle()">
-                    <i t-attf-class="fa {{ icon(topState) }}"/>
-                    <t t-esc="activities.length"/>
-                    <span t-if="hasLate" class="o_plm_pa_late_dot" title="At least one is late"/>
-                    <i t-attf-class="fa {{ props.open ? 'fa-caret-up' : 'fa-caret-down' }} o_plm_pa_caret"/>
-                </button>
-                <span t-else="" class="o_plm_pa_none">no activities</span>
+                <a href="#" role="button" t-ref="schedule"
+                   t-attf-class="o_plm_pa_schedule {{ clockClass }}"
+                   t-att-title="clockTitle" t-att-aria-label="clockTitle"
+                   t-on-click.prevent.stop="onClickSchedule">
+                    <i class="fa fa-fw fa-lg fa-clock-o"/>
+                </a>
             </div>
-            <ul t-if="props.open and activities.length" class="o_plm_pa_list">
-                <li t-foreach="activities" t-as="activity" t-key="activity.id"
-                    t-attf-class="o_plm_pa_activity o_plm_pa_activity_{{ activity.state }}"
-                    t-att-data-activity-id="activity.id">
-                    <span t-attf-class="o_plm_pa_icon o_plm_state_{{ activity.state }}">
-                        <i t-attf-class="fa {{ icon(activity.state) }}"/>
-                    </span>
-                    <span class="o_plm_pa_title">
-                        <a href="#" t-on-click.prevent="() => props.onOpenActivity and props.onOpenActivity(activity)"
-                           t-esc="activity.summary"/>
-                        <span t-attf-class="o_plm_pa_state o_plm_state_{{ activity.state }}" t-esc="stateLabel(activity.state)"/>
-                    </span>
-                    <span t-attf-class="o_plm_pa_date {{ activity.late ? 'o_plm_pa_late' : '' }}">
-                        <t t-if="activity.late">Late </t>
-                        <t t-esc="formatDate(activity.date_deadline)"/>
-                    </span>
-                    <span class="o_plm_pa_who">
-                        <t t-esc="activity.creator"/> → <t t-esc="activity.assigned"/>
-                    </span>
-                    <span t-if="activity.note" class="o_plm_pa_note" t-esc="activity.note"/>
-                </li>
-            </ul>
         </div>
     </t>
 </templates>

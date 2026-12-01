@@ -1,26 +1,9 @@
 /** @odoo-module **/
 
-import { Component } from "@odoo/owl";
+import { Component, useRef } from "@odoo/owl";
+import { ActivityListPopover } from "@mail/core/web/activity_list_popover";
 import { _t } from "@web/core/l10n/translation";
-
-/** The PLM states of an activity, most urgent first, with their icon. */
-export const ACTIVITY_STATES = [
-    { state: "exception", icon: "fa-bolt" },
-    { state: "in_progress", icon: "fa-play" },
-    { state: "eco", icon: "fa-exchange" },
-    { state: "draft", icon: "fa-pencil" },
-    { state: "done", icon: "fa-check" },
-    { state: "cancel", icon: "fa-times" },
-];
-const ICONS = Object.fromEntries(ACTIVITY_STATES.map((item) => [item.state, item.icon]));
-
-/** The most urgent state among the activities. */
-export function topActivityState(activities) {
-    const item = ACTIVITY_STATES.find(({ state }) =>
-        activities.some((activity) => activity.state === state)
-    );
-    return item ? item.state : "draft";
-}
+import { usePopover } from "@web/core/popover/popover_hook";
 
 /** text cut around the first occurrence of query: [{text, match}] */
 export function highlightParts(text, query) {
@@ -37,55 +20,90 @@ export function highlightParts(text, query) {
 }
 
 /**
- * A product of a bill with its PLM activities: code, revision and name, the
- * number of its activities in the colour of the most urgent one, and on click
- * the list of them, each with its state.
+ * A product of a bill with its PLM activities: code, revision and name, and
+ * Odoo's activity clock coloured as in the kanban views (late, today,
+ * planned, none), which opens Odoo's activity popover on the product.
  *
- * node: {code, revision, name, activities: [{id, summary, note, state,
- * date_deadline, late, creator, assigned}]}
+ * node: {product_id, code, revision, name, activities: [{id, date_deadline,
+ * late, active}]}; the done ones (archived) go in the "Done" part of the
+ * popover.
  */
 export class PlmProductActivities extends Component {
     static template = "activity_validation.PlmProductActivities";
     static props = {
         node: Object,
-        states: Object,
-        open: { type: Boolean, optional: true },
+        today: { type: String, optional: true },
         query: { type: String, optional: true },
-        onToggle: { type: Function, optional: true },
         onOpenProduct: { type: Function, optional: true },
-        onOpenActivity: { type: Function, optional: true },
+        activityTypeId: { type: Number, optional: true },
+        onActivityChanged: { type: Function, optional: true },
     };
-    static defaultProps = { open: false, query: "" };
+    static defaultProps = { query: "" };
+
+    setup() {
+        this.scheduleRef = useRef("schedule");
+        this.popover = usePopover(ActivityListPopover, { position: "bottom-start" });
+    }
 
     get activities() {
         return this.props.node.activities || [];
     }
 
-    get topState() {
-        return topActivityState(this.activities);
+    /** The activities not archived yet (a done one is archived): the ones
+     * Odoo's clock counts. */
+    get openActivities() {
+        return this.activities.filter((activity) => activity.active);
     }
 
-    get hasLate() {
-        return this.activities.some((activity) => activity.late);
+    /** The colours of Odoo's ActivityButton (mail): late, today, planned. */
+    get clockClass() {
+        const activities = this.openActivities;
+        if (!activities.length) {
+            return "text-muted";
+        }
+        if (activities.some((activity) => activity.late)) {
+            return "text-danger";
+        }
+        if (activities.some((activity) => activity.date_deadline === this.props.today)) {
+            return "text-warning";
+        }
+        return "text-success";
     }
 
-    get countTitle() {
-        return this.props.open ? _t("Hide the activities") : _t("Show the activities");
+    get clockTitle() {
+        const count = this.openActivities.length;
+        if (count) {
+            return count === 1 ? _t("1 activity") : _t("%s activities", count);
+        }
+        const done = this.activities.length;
+        if (done) {
+            return _t("%s done", done);
+        }
+        return _t("Schedule an activity");
     }
 
-    icon(state) {
-        return ICONS[state] || "fa-circle-o";
-    }
-
-    stateLabel(state) {
-        return this.props.states[state] || state;
+    /** Odoo's activity popover (the one of the kanban views) on this product:
+     * its activities, mark done, edit, and "Schedule an activity". */
+    onClickSchedule() {
+        if (this.popover.isOpen) {
+            this.popover.close();
+            return;
+        }
+        this.popover.open(this.scheduleRef.el, {
+            activityIds: this.activities.map((activity) => activity.id),
+            defaultActivityTypeId: this.props.activityTypeId,
+            resModel: "product.product",
+            resId: this.props.node.product_id,
+            onActivityChanged: () => {
+                this.popover.close();
+                if (this.props.onActivityChanged) {
+                    this.props.onActivityChanged();
+                }
+            },
+        });
     }
 
     parts(text) {
         return highlightParts(text, this.props.query);
-    }
-
-    formatDate(date) {
-        return date ? date.split("-").reverse().join("/") : "";
     }
 }

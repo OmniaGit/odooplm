@@ -5,23 +5,25 @@
             <Layout display="{ controlPanel: {} }">
                 <div t-if="!state.data" class="alert alert-warning m-3">
                     This page does not know which product to show:
-                    open it again from the product, Action menu, BoM Activity Overview.
+                    open it again from the product, Action menu, Bom Activities Dashboard.
                 </div>
                 <div t-else="" class="o_plm_ao_page">
                     <div class="o_plm_ao_head">
                         <h1>
-                            Activities on the bill of material
+                            Bom Activities Dashboard
                             <small><t t-esc="root.code"/> · rev <t t-esc="root.revision"/></small>
                         </h1>
                         <div class="o_plm_ao_summary">
-                            <div t-foreach="summary" t-as="item" t-key="item.key"
-                                 t-attf-class="o_plm_ao_kpi o_plm_ao_kpi_{{ item.key }}">
+                            <button type="button" t-foreach="summary" t-as="item" t-key="item.key"
+                                    t-attf-class="o_plm_ao_kpi o_plm_ao_kpi_{{ item.key }}"
+                                    t-att-title="item.title"
+                                    t-on-click="() => this.openActivityList(item)">
                                 <span t-attf-class="o_plm_pa_icon o_plm_state_{{ item.state }}">
                                     <i t-attf-class="fa {{ item.icon }}"/>
                                 </span>
                                 <b t-esc="item.count"/>
                                 <span t-esc="item.label"/>
-                            </div>
+                            </button>
                         </div>
                     </div>
 
@@ -29,7 +31,6 @@
                         <div class="o_plm_ao_group">
                             <button type="button" class="o_plm_ao_unfold" t-on-click="() => this.foldAll(false)">Unfold all</button>
                             <button type="button" class="o_plm_ao_fold_all" t-on-click="() => this.foldAll(true)">Fold all</button>
-                            <button type="button" class="o_plm_ao_open_activities" t-on-click="() => this.toggleAllActivities()">Open activities</button>
                         </div>
                         <label class="o_plm_ao_search">
                             <i class="fa fa-search"/>
@@ -39,6 +40,13 @@
                                     t-on-click.prevent="() => this.clearSearch()">×</button>
                         </label>
                         <span t-if="query" class="o_plm_ao_found" t-esc="foundLabel"/>
+                        <select t-if="bomTypes.length > 1" class="form-select o_plm_ao_bom_type"
+                                title="Type of bill" t-on-change="onBomType">
+                            <option value="" t-att-selected="!state.bomType">All bills</option>
+                            <option t-foreach="bomTypes" t-as="type" t-key="type.code"
+                                    t-att-value="type.code" t-att-selected="state.bomType === type.code"
+                                    t-esc="type.label"/>
+                        </select>
                         <label class="o_plm_ao_switch">
                             <input type="checkbox" class="o_plm_ao_only_activities" t-model="state.onlyActivities"/>
                             Only levels with activities
@@ -87,12 +95,12 @@
                                         <td class="o_plm_bom_tree_cell">
                                             <div class="o_plm_bom_tree_cell_inner">
                                                 <PlmBomTreeIndent line="scope.line" toggle="scope.toggle"/>
-                                                <PlmProductActivities node="node" states="state.data.states"
-                                                                      open="!!state.open[node.key]"
+                                                <PlmProductActivities node="node"
+                                                                      today="state.data.today"
                                                                       query="query"
-                                                                      onToggle="() => this.toggleActivities(node)"
                                                                       onOpenProduct="() => this.openProduct(node)"
-                                                                      onOpenActivity="(activity) => this.openActivity(activity)"/>
+                                                                      activityTypeId="state.data.activity_type_id"
+                                                                      onActivityChanged="() => this.load()"/>
                                             </div>
                                         </td>
                                         <td class="text-end o_plm_ao_num" t-esc="node.itemnum or ''"/>
