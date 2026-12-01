@@ -20,7 +20,7 @@
 ##############################################################################
 {
     "name": "Activity Validation",
-    "version": "19.0.1.0.6",
+    "version": "19.0.1.0.7",
     "images": ["static/description/cover.gif"],
     "author": "OmniaSolutions",
     "maintainer": "OmniaSolutions S.n.c di Boscolo Matteo & C",
@@ -52,9 +52,16 @@
         "views/mail_activity_type.xml",
         "views/mail_activity.xml",
         "views/mail_activity_children_rel.xml",
-        "report/bom_activity_product_product.xml",
-        "report/bom_activity_product_template.xml",
+        "views/bom_activity_overview.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "activity_validation/static/src/bom_activity_overview/**/*",
+        ],
+        "web.assets_tests": [
+            "activity_validation/static/tests/tours/**/*",
+        ],
+    },
     "installable": True,
     "application": False,
     "auto_install": False,

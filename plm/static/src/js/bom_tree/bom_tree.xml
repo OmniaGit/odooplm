@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="plm.PlmBomTree">
+        <table t-attf-class="table table-sm o_plm_bom_tree {{ props.tableClass }}">
+            <thead>
+                <t t-slot="header"/>
+            </thead>
+            <tbody>
+                <tr t-foreach="lines" t-as="line" t-key="line.path"
+                    t-att-class="props.rowClass ? props.rowClass(line.row) : ''"
+                    t-att-data-code="props.rowCode ? props.rowCode(line.row) : false">
+                    <t t-slot="row" line="line" toggle="() => this.toggle(line.path)"/>
+                </tr>
+            </tbody>
+        </table>
+    </t>
+
+    <t t-name="plm.PlmBomTreeIndent">
+        <span class="o_plm_bom_tree_indent">
+            <span t-foreach="guides" t-as="guide" t-key="guide_index"
+                  t-attf-class="o_plm_bom_tree_guide {{ guide }}"/>
+            <button t-if="props.line.foldable" type="button" class="o_plm_fold o_plm_bom_tree_fold"
+                    t-att-title="title"
+                    t-on-click="() => this.props.toggle()">
+                <i t-attf-class="fa fa-fw {{ props.line.folded ? 'fa-plus' : 'fa-minus' }}"/>
+            </button>
+            <span t-else="" class="o_plm_bom_tree_leaf"/>
+        </span>
+    </t>
+</templates>
