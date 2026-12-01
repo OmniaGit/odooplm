@@ -71,8 +71,12 @@
                         </span>
                     </div>
 
-                    <table class="table table-sm table-hover align-middle">
-                        <thead>
+                    <PlmBomTree nodes="this.components" folded="this.state.folded" childrenKey="'components'"
+                                isVisible="(row) => this.isVisible(row)"
+                                rowClass="(row) => this.statuses[row.status].row"
+                                rowCode="(row) => this.label(row)"
+                                tableClass="'table-hover align-middle'">
+                        <t t-set-slot="header">
                             <tr>
                                 <th/>
                                 <th>Code</th>
@@ -84,11 +88,9 @@
                                 <th class="text-end">Right qty</th>
                                 <th>Status</th>
                             </tr>
-                        </thead>
-                        <tbody>
-                            <tr t-foreach="this.rows" t-as="line" t-key="line.path"
-                                t-att-class="this.statuses[line.row.status].row"
-                                t-att-data-code="this.label(line.row)">
+                        </t>
+                        <t t-set-slot="row" t-slot-scope="scope">
+                            <t t-set="line" t-value="scope.line"/>
                                 <td>
                                     <button t-if="line.row.bom_left_id and line.row.bom_right_id"
                                             class="btn btn-link btn-sm p-0 o_plm_compare_level"
@@ -103,17 +105,14 @@
                                         <i class="oi oi-fw" data-icon="account_tree"/>
                                     </button>
                                 </td>
-                                <td t-attf-style="padding-left: {{ 0.5 + line.depth * 1.5 }}rem">
-                                    <button t-if="line.foldable" class="btn btn-link p-0 me-1 o_plm_fold"
-                                            t-on-click="() => this.toggleFold(line.path)">
-                                        <i class="oi oi-fw"
-                                           t-att-data-icon="this.state.folded[line.path] ? 'keyboard_arrow_right' : 'keyboard_arrow_down'"/>
-                                    </button>
-                                    <span t-else="" class="d-inline-block me-1" style="width: 1.25em"/>
-                                    <t t-out="this.label(line.row)"/>
-                                    <span t-if="line.row.bom_type_label"
-                                          class="badge text-bg-secondary ms-1 o_plm_bom_type"
-                                          t-out="line.row.bom_type_label"/>
+                                <td class="o_plm_bom_tree_cell">
+                                    <div class="o_plm_bom_tree_cell_inner">
+                                        <PlmBomTreeIndent line="line" toggle="scope.toggle"/>
+                                        <span class="align-self-center" t-out="this.label(line.row)"/>
+                                        <span t-if="line.row.bom_type_label"
+                                              class="align-self-center badge text-bg-secondary ms-1 o_plm_bom_type"
+                                              t-out="line.row.bom_type_label"/>
+                                    </div>
                                 </td>
                                 <td t-out="line.row.name"/>
                                 <td class="text-end" t-out="line.row.itemnum or ''"/>
@@ -134,9 +133,8 @@
                                     <div t-if="line.row.note" class="small text-muted fst-italic"
                                          t-out="line.row.note"/>
                                 </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                        </t>
+                    </PlmBomTree>
                 </div>
             </Layout>
         </div>

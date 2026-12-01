@@ -103,6 +103,10 @@
             "plm/static/src/js/product_image/product_image.xml",
             "plm/static/src/js/many2one_widget/many2one_widget.js",
             "plm/static/src/js/many2one_widget/many2one_widget.xml",
+            # multilevel BoM tree shared by the PLM pages
+            "plm/static/src/js/bom_tree/bom_tree.js",
+            "plm/static/src/js/bom_tree/bom_tree.xml",
+            "plm/static/src/js/bom_tree/bom_tree.scss",
             "plm/static/src/js/x2many_open_form/x2many_open_form.js",
         ],
         "web.report_assets_common": [

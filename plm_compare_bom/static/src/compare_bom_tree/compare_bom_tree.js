@@ -4,6 +4,7 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { Layout } from "@web/search/layout";
 import { standardActionServiceProps } from "@web/webclient/actions/action_plugin";
+import { PlmBomTree, PlmBomTreeIndent, foldAllBomTree } from "@plm/js/bom_tree/bom_tree";
 
 export const STATUSES = {
     qty_changed: { label: _t("Quantity changed"), row: "table-warning", badge: "text-bg-warning" },
@@ -15,7 +16,7 @@ export const STATUSES = {
 
 export class CompareBomTree extends Component {
     static template = "plm_compare_bom.CompareBomTree";
-    static components = { Layout };
+    static components = { Layout, PlmBomTree, PlmBomTreeIndent };
     props = useProps(standardActionServiceProps);
 
     setup() {
@@ -53,27 +54,14 @@ export class CompareBomTree extends Component {
     }
 
     // ------------------------------------------------------------- rows
-    walk(callback, respectFolds = true) {
-        const visit = (components, depth, parent) => {
-            components.forEach((row, index) => {
-                const path = `${parent}${index}`;
-                if (this.state.onlyDifferences && !this.isDifferent(row)) {
-                    return;
-                }
-                const foldable = Boolean(row.components && row.components.length);
-                callback({ row, path, depth, foldable });
-                if (foldable && !(respectFolds && this.state.folded[path])) {
-                    visit(row.components, depth + 1, `${path}.`);
-                }
-            });
-        };
-        visit((this.state.data && this.state.data.tree.components) || [], 0, "");
+    get components() {
+        return (this.state.data && this.state.data.tree.components) || [];
     }
 
-    get rows() {
-        const rows = [];
-        this.walk((line) => rows.push(line));
-        return rows;
+    /** With "Only differences" a row that is the same on both sides is hidden,
+     * with all its sub-tree. */
+    isVisible(row) {
+        return !this.state.onlyDifferences || this.isDifferent(row);
     }
 
     get summary() {
@@ -169,20 +157,13 @@ export class CompareBomTree extends Component {
     }
 
     // ---------------------------------------------------------- actions
-    toggleFold(path) {
-        this.state.folded[path] = !this.state.folded[path];
-    }
-
     foldAll(fold) {
-        const folded = {};
-        if (fold) {
-            this.walk((line) => {
-                if (line.foldable) {
-                    folded[line.path] = true;
-                }
-            }, false);
-        }
-        this.state.folded = folded;
+        this.state.folded = fold
+            ? foldAllBomTree(this.components, {
+                  childrenKey: "components",
+                  isVisible: (row) => this.isVisible(row),
+              })
+            : {};
     }
 
     async openLevel(bomLeftId, bomRightId) {
