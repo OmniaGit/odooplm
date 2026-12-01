@@ -89,8 +89,18 @@ def get_bom_report(
         return list(leafRes.values())
 
     def summarize_level(
-        bomObj, recursion=False, flat=False, level=1, summarize=False, parentQty=1
+        bomObj,
+        recursion=False,
+        flat=False,
+        level=1,
+        summarize=False,
+        parentQty=1,
+        path=frozenset(),
     ):
+        # path: the bills above this one, so a bill that contains itself
+        # stops the walk instead of recursing forever
+        path = path | {bomObj.id}
+
         def updateQty(tmplId, qtyToAdd):
             for localIndex, valsList in list(orderDict.items()):
                 count = 0
@@ -118,7 +128,7 @@ def get_bom_report(
             prodTmlId = productTmplObj.id
             if recursion or flat:
                 myNewBom = getBom(l)
-                if myNewBom:
+                if myNewBom and myNewBom.id not in path:
                     children = summarize_level(
                         myNewBom,
                         recursion,
@@ -126,6 +136,7 @@ def get_bom_report(
                         level + 1,
                         summarize,
                         l.product_qty * parentQty,
+                        path,
                     )
             if prodTmlId in levelListed and summarize:
                 qty = l.product_qty

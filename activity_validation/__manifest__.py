@@ -19,7 +19,7 @@
 ##############################################################################
 {
     "name": "Activity Validation",
-    "version": "18.0.1.0.6",
+    "version": "18.0.1.0.7",
     "author": "OmniaSolutions",
     "website": "https://github.com/OmniaGit/odooplm",
     "category": "Custom",
@@ -36,9 +36,16 @@
         "views/mail_activity_type.xml",
         "views/mail_activity.xml",
         "views/mail_activity_children_rel.xml",
-        "report/bom_activity_product_product.xml",
-        "report/bom_activity_product_template.xml",
+        "views/bom_activity_overview.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "activity_validation/static/src/bom_activity_overview/**/*",
+        ],
+        "web.assets_tests": [
+            "activity_validation/static/tests/tours/**/*",
+        ],
+    },
     "qweb": ["static/src/xml/*.xml"],
     "installable": True,
     "application": False,
