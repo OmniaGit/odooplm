@@ -1,0 +1,399 @@
+// BoM Activity Overview and PlmProductActivities: Odoo colours, drawn in a
+// light cartoon hand (ink outlines, flat light fills, no shadows).
+// Every colour comes from the Odoo variables, so the dark theme follows.
+
+$plm-ink: $o-main-text-color;
+$plm-paper: $o-view-background-color;
+$plm-states: (
+    "draft": ($o-gray-400, $o-main-text-color),
+    "in_progress": ($o-info, $o-info),
+    "eco": ($o-warning, $o-warning),
+    "done": ($o-success, $o-success),
+    "cancel": ($o-gray-300, $o-gray-600),
+    "exception": ($o-danger, $o-danger),
+);
+
+@mixin plm-ink() {
+    border: 2px solid $plm-ink;
+}
+
+// a state added later, without colours of its own here, is grey
+[class*="o_plm_state_"] {
+    background-color: mix($o-gray-400, $plm-paper, 22%);
+}
+
+@each $state, $colors in $plm-states {
+    .o_plm_state_#{$state} {
+        background-color: mix(nth($colors, 1), $plm-paper, 22%);
+        color: mix(nth($colors, 2), $o-main-text-color, 65%);
+    }
+}
+
+// ------------------------------------------------------------- the widget
+.o_plm_product_activities {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.5rem 0;
+
+    .o_plm_pa_head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.375rem 0.625rem;
+    }
+
+    .o_plm_pa_code {
+        display: inline-flex;
+        align-items: center;
+        padding: 0 0.625rem 0 0.4rem;
+        font-weight: 800;
+        color: $o-gray-900;
+        background: $plm-paper;
+        border-radius: 0.3rem 0.75rem 0.75rem 0.3rem;
+        white-space: nowrap;
+        @include plm-ink();
+
+        &::before {
+            content: "";
+            width: 0.4rem;
+            height: 0.4rem;
+            margin-right: 0.375rem;
+            border: 2px solid $plm-ink;
+            border-radius: 50%;
+        }
+
+        &:hover {
+            color: $o-action;
+        }
+    }
+
+    .o_plm_pa_rev {
+        padding: 0 0.375rem;
+        font-size: 0.75rem;
+        font-weight: 800;
+        line-height: 1.1rem;
+        color: $o-action;
+        background: mix($o-action, $plm-paper, 12%);
+        border: 2px solid $o-action;
+        border-radius: 0.375rem;
+        white-space: nowrap;
+    }
+
+    .o_plm_pa_name {
+        font-weight: 600;
+    }
+
+
+
+
+    // Odoo's activity clock: its colour comes from text-muted, -danger,
+    // -warning or -success, as in the kanban views
+    .o_plm_pa_schedule:hover {
+        opacity: 0.75;
+    }
+
+
+    mark {
+        padding: 0 1px;
+        color: inherit;
+        background: mix($o-warning, $plm-paper, 25%);
+        box-shadow: inset 0 -2px 0 $o-warning;
+    }
+
+
+
+
+
+
+
+
+
+}
+
+.o_plm_pa_icon {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid $plm-ink;
+    border-radius: 50%;
+}
+
+// --------------------------------------------------------------- the page
+.o_plm_activity_overview {
+    .o_plm_ao_page {
+        padding: 1rem clamp(1rem, 3vw, 2rem) 2rem;
+        overflow: auto;
+    }
+
+    .o_plm_ao_head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 0.75rem 1.5rem;
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+            font-weight: 700;
+            color: $o-gray-900;
+
+            small {
+                font-size: 0.9rem;
+                font-weight: 600;
+                color: $o-gray-600;
+            }
+        }
+    }
+
+    .o_plm_ao_summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .o_plm_ao_kpi {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.3rem 0.625rem 0.3rem 0.375rem;
+        font: inherit;
+        color: inherit;
+        background: $plm-paper;
+        border-radius: 0.625rem;
+        cursor: pointer;
+        @include plm-ink();
+
+        &:hover {
+            border-color: $o-action;
+        }
+
+        b {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: $o-gray-900;
+        }
+
+        span:last-child {
+            font-size: 0.75rem;
+            color: $o-gray-600;
+        }
+
+        .o_plm_pa_icon {
+            width: 1.6rem;
+            height: 1.6rem;
+            font-size: 0.75rem;
+        }
+    }
+
+    .o_plm_ao_bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.625rem 0.875rem;
+        margin: 0.625rem 0;
+    }
+
+    .o_plm_ao_group {
+        display: inline-flex;
+        overflow: hidden;
+        border: 2px solid $plm-ink;
+        border-radius: 0.5rem;
+
+        button {
+            min-height: 2.1rem;
+            padding: 0.4rem 0.75rem;
+            font-weight: 700;
+            color: $o-main-text-color;
+            background: $plm-paper;
+            border: 0;
+
+            & + button {
+                border-left: 2px solid $plm-ink;
+            }
+
+            &:hover {
+                color: $o-brand-primary;
+                background: mix($o-brand-primary, $plm-paper, 10%);
+            }
+        }
+    }
+
+    .o_plm_ao_search {
+        display: flex;
+        flex: 1 1 14rem;
+        align-items: center;
+        gap: 0.5rem;
+        max-width: 22rem;
+        min-height: 2.4rem;
+        margin: 0;
+        padding: 0 0.375rem 0 0.625rem;
+        color: $o-gray-600;
+        border: 2px solid $plm-ink;
+        border-radius: 0.5rem;
+
+        &:focus-within {
+            border-color: $o-action;
+            box-shadow: 0 0 0 3px mix($o-action, $plm-paper, 20%);
+        }
+
+        input {
+            width: 100%;
+            padding: 0.3rem 0;
+            color: $o-main-text-color;
+            background: transparent;
+            border: 0;
+            outline: 0;
+        }
+    }
+
+    .o_plm_ao_clear {
+        flex: none;
+        width: 1.4rem;
+        height: 1.4rem;
+        padding: 0;
+        font-weight: 800;
+        line-height: 1;
+        color: $o-brand-primary;
+        background: mix($o-brand-primary, $plm-paper, 12%);
+        border: 0;
+        border-radius: 50%;
+    }
+
+    .o_plm_ao_bom_type {
+        width: auto;
+        min-height: 2.4rem;
+        font-weight: 700;
+        border: 2px solid $plm-ink;
+        border-radius: 0.5rem;
+    }
+
+    .o_plm_ao_found {
+        font-weight: 700;
+        color: $o-gray-600;
+    }
+
+    .o_plm_ao_switch {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0 0 0 auto;
+        font-weight: 700;
+        cursor: pointer;
+
+        input {
+            position: relative;
+            flex: none;
+            width: 2.5rem;
+            height: 1.4rem;
+            margin: 0;
+            appearance: none;
+            cursor: pointer;
+            background: $o-gray-300;
+            border: 2px solid $plm-ink;
+            border-radius: 0.75rem;
+
+            &::after {
+                content: "";
+                position: absolute;
+                top: 1px;
+                left: 1px;
+                width: 0.95rem;
+                height: 0.95rem;
+                background: $plm-paper;
+                border: 2px solid $plm-ink;
+                border-radius: 50%;
+                transition: left 0.12s;
+            }
+
+            &:checked {
+                background: $o-action;
+
+                &::after {
+                    left: 1.15rem;
+                }
+            }
+        }
+    }
+
+    .o_plm_ao_panel {
+        overflow: hidden;
+        background: $plm-paper;
+        border-radius: 0.75rem;
+        @include plm-ink();
+    }
+
+    .o_plm_ao_empty {
+        padding: 1rem;
+        font-weight: 700;
+        text-align: center;
+        color: $o-gray-600;
+        border-bottom: 1px solid $o-gray-200;
+    }
+
+    .o_plm_ao_table {
+        > thead th {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: $o-gray-600;
+            white-space: nowrap;
+            background: mix($o-brand-primary, $plm-paper, 4%);
+            border-bottom: 2px solid $plm-ink;
+        }
+
+        > tbody > tr > td {
+            vertical-align: top;
+            border-bottom: 1px solid $o-gray-200;
+        }
+
+        > tbody > tr:last-child > td {
+            border-bottom: 0;
+        }
+
+        > tbody > tr.o_plm_ao_row:hover > td {
+            background: mix($o-action, $plm-paper, 6%);
+        }
+    }
+
+    .o_plm_ao_bom_row > td {
+        background: mix($o-brand-primary, $plm-paper, 4%);
+    }
+
+    .o_plm_ao_bom {
+        align-self: center;
+        padding: 0.5rem 0;
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: $o-brand-primary;
+
+        i {
+            margin-right: 0.375rem;
+        }
+    }
+
+    .o_plm_ao_num {
+        width: 1%;
+        padding-top: 0.75rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    @include media-breakpoint-down(md) {
+        .o_plm_ao_switch {
+            margin-left: 0;
+        }
+
+        .o_plm_ao_group {
+            width: 100%;
+
+            button {
+                flex: 1;
+            }
+        }
+
+
+
+
+    }
+}
