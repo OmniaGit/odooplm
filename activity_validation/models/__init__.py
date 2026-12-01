@@ -25,4 +25,6 @@ from . import mail_activity_type
 from . import mail_activity_shedule
 from . import mail_activity_children_rel
 
+from . import bom_activity_tree
+from . import product_bom_activity
 # vim:expandtab:smartindent:tabstop=4:softtabstop=4:shiftwidth=4:

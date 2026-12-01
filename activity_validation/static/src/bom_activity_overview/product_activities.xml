@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="activity_validation.PlmProductActivities">
+        <div class="o_plm_product_activities">
+            <div class="o_plm_pa_head">
+                <a href="#" class="o_plm_pa_code" t-on-click.prevent="() => props.onOpenProduct and props.onOpenProduct()">
+                    <t t-foreach="parts(props.node.code)" t-as="part" t-key="part_index">
+                        <mark t-if="part.match" t-esc="part.text"/>
+                        <t t-else="" t-esc="part.text"/>
+                    </t>
+                </a>
+                <span class="o_plm_pa_rev">rev <t t-esc="props.node.revision"/></span>
+                <span class="o_plm_pa_name">
+                    <t t-foreach="parts(props.node.name)" t-as="part" t-key="part_index">
+                        <mark t-if="part.match" t-esc="part.text"/>
+                        <t t-else="" t-esc="part.text"/>
+                    </t>
+                </span>
+                <a href="#" role="button" t-ref="schedule"
+                   t-attf-class="o_plm_pa_schedule {{ clockClass }}"
+                   t-att-title="clockTitle" t-att-aria-label="clockTitle"
+                   t-on-click.prevent.stop="onClickSchedule">
+                    <i class="fa fa-fw fa-lg fa-clock-o"/>
+                </a>
+            </div>
+        </div>
+    </t>
+</templates>
