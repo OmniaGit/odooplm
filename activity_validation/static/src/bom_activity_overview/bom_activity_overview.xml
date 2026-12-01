@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="activity_validation.BomActivityOverview">
+        <div class="o_action o_plm_activity_overview">
+            <Layout display="{ controlPanel: {} }">
+                <div t-if="!this.state.data" class="alert alert-warning m-3">
+                    This page does not know which product to show:
+                    open it again from the product, Action menu, Bom Activities Dashboard.
+                </div>
+                <div t-else="" class="o_plm_ao_page">
+                    <div class="o_plm_ao_head">
+                        <h1>
+                            Bom Activities Dashboard
+                            <small><t t-out="this.root.code"/> · rev <t t-out="this.root.revision"/></small>
+                        </h1>
+                        <div class="o_plm_ao_summary">
+                            <button type="button" t-foreach="this.summary" t-as="item" t-key="item.key"
+                                    t-attf-class="o_plm_ao_kpi o_plm_ao_kpi_{{ item.key }}"
+                                    t-att-title="item.title"
+                                    t-on-click="() => this.openActivityList(item)">
+                                <span t-attf-class="o_plm_pa_icon o_plm_state_{{ item.state }}">
+                                    <i class="oi" t-att-data-icon="item.icon"/>
+                                </span>
+                                <b t-out="item.count"/>
+                                <span t-out="item.label"/>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="o_plm_ao_bar">
+                        <div class="o_plm_ao_group">
+                            <button type="button" class="o_plm_ao_unfold" t-on-click="() => this.foldAll(false)">Unfold all</button>
+                            <button type="button" class="o_plm_ao_fold_all" t-on-click="() => this.foldAll(true)">Fold all</button>
+                        </div>
+                        <label class="o_plm_ao_search">
+                            <i class="oi" data-icon="search"/>
+                            <input type="text" class="o_plm_ao_search_input" placeholder="Search code or description"
+                                   autocomplete="off" t-att-value="this.state.query" t-on-input="this.onSearch"/>
+                            <button t-if="this.state.query" type="button" class="o_plm_ao_clear" title="Clear the search"
+                                    t-on-click.prevent="() => this.clearSearch()">×</button>
+                        </label>
+                        <span t-if="this.query" class="o_plm_ao_found" t-out="this.foundLabel"/>
+                        <select t-if="this.bomTypes.length > 1" class="form-select o_plm_ao_bom_type"
+                                title="Type of bill" t-on-change="this.onBomType">
+                            <option value="" t-att-selected="!this.state.bomType">All bills</option>
+                            <option t-foreach="this.bomTypes" t-as="type" t-key="type.code"
+                                    t-att-value="type.code" t-att-selected="this.state.bomType === type.code"
+                                    t-out="type.label"/>
+                        </select>
+                        <label class="o_plm_ao_switch">
+                            <input type="checkbox" class="o_plm_ao_only_activities" t-model.proxy="this.state.onlyActivities"/>
+                            Only levels with activities
+                        </label>
+                    </div>
+
+                    <div class="o_plm_ao_panel">
+                        <div t-if="this.nothingFound" class="o_plm_ao_empty">
+                            No code or description contains “<t t-out="this.state.query.trim()"/>”
+                        </div>
+                        <div t-elif="!this.root.children.length" class="o_plm_ao_empty">
+                            This product has no bill of material.
+                        </div>
+                        <div t-elif="this.noActivityShown" class="o_plm_ao_empty">
+                            No level of this bill has activities: switch off “Only levels with activities” to see the whole bill.
+                        </div>
+                        <div class="table-responsive">
+                            <PlmBomTree nodes="this.nodes" folded="this.state.folded"
+                                        isVisible="(row) => this.isVisible(row)"
+                                        ignoreFolds="!!this.query"
+                                        rowClass="(row) => row.bom_id ? 'o_plm_ao_bom_row' : 'o_plm_ao_row'"
+                                        rowCode="(row) => row.product_id ? row.code : false"
+                                        tableClass="'o_plm_ao_table mb-0'">
+                                <t t-set-slot="header">
+                                    <tr>
+                                        <th>Code · revision · description · activities</th>
+                                        <th class="text-end">Pos.</th>
+                                        <th class="text-end">Qty</th>
+                                        <th class="d-none d-md-table-cell">UoM</th>
+                                    </tr>
+                                </t>
+                                <t t-set-slot="row" t-slot-scope="scope">
+                                    <t t-set="node" t-value="scope.line.row"/>
+                                    <t t-if="node.bom_id">
+                                        <td class="o_plm_bom_tree_cell" colspan="4">
+                                            <div class="o_plm_bom_tree_cell_inner">
+                                                <PlmBomTreeIndent line="scope.line" toggle="scope.toggle"/>
+                                                <a href="#" class="o_plm_ao_bom" t-on-click.prevent="() => this.openBom(node)">
+                                                    <i class="oi" data-icon="account_tree"/>
+                                                    <t t-out="node.bom_type"/> · <t t-out="node.name"/>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </t>
+                                    <t t-else="">
+                                        <td class="o_plm_bom_tree_cell">
+                                            <div class="o_plm_bom_tree_cell_inner">
+                                                <PlmBomTreeIndent line="scope.line" toggle="scope.toggle"/>
+                                                <PlmProductActivities node="node"
+                                                                      today="this.state.data.today"
+                                                                      query="this.query"
+                                                                      onOpenProduct="() => this.openProduct(node)"
+                                                                      activityTypeId="this.state.data.activity_type_id"
+                                                                      onActivityChanged="() => this.load()"/>
+                                            </div>
+                                        </td>
+                                        <td class="text-end o_plm_ao_num" t-out="node.itemnum or ''"/>
+                                        <td class="text-end o_plm_ao_num" t-out="node.quantity or ''"/>
+                                        <td class="d-none d-md-table-cell o_plm_ao_num text-start" t-out="node.uom or ''"/>
+                                    </t>
+                                </t>
+                            </PlmBomTree>
+                        </div>
+                    </div>
+                </div>
+            </Layout>
+        </div>
+    </t>
+</templates>

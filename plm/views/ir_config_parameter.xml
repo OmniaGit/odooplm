@@ -29,7 +29,8 @@
             '.sldprt',
             '.par',
             '.asm',
-            '.psm']
+            '.psm',
+            '.fcstd']
         </field>
     </record>
 
