@@ -14,10 +14,12 @@ class TestAutoInternalref(TransactionCase):
 
     def test_variant_write_reaches_the_other_modules(self):
         """The variant write goes on to the write of plm (and of product, stock,
-        mrp...), which used to be skipped: plm gives an empty description a dot"""
+        mrp...), which used to be skipped: plm locks the engineering code of a
+        coded product when the write does not set is_engcode_editable"""
         variant = self._template("AUTO-WRITE").product_variant_id
+        variant.write({"is_engcode_editable": True})
         variant.write({"description": False})
-        self.assertEqual(str(variant.description), "<p>.</p>")
+        self.assertFalse(variant.is_engcode_editable)
 
     def test_create_computes_the_reference(self):
         template = self._template("AUTO-A")
