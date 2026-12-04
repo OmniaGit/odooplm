@@ -21,7 +21,7 @@
 ##############################################################################
 {
     "name": "Product Lifecycle Management",
-    "version": "20.0.1.0.53",
+    "version": "20.0.1.0.54",
     "author": "OmniaSolutions",
     "maintainer": "OmniaSolutions S.n.c di Boscolo Matteo & C",
     "website": "https://odooplm.omniasolutions.website",
@@ -71,6 +71,7 @@
         "views/mrp_extension.xml",
         "views/plm_backupdoc_view.xml",
         "views/plm_checkout_view.xml",
+        "views/plm_cad_view.xml",
         "views/res_config_settings.xml",
         "views/plm_description_view.xml",
         "views/plm_finishing_view.xml",
