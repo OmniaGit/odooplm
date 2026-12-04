@@ -21,7 +21,7 @@
 ##############################################################################
 {
     "name": "PLM Web 3d Support",
-    "version": "20.0.1.0.13",
+    "version": "20.0.1.0.14",
     "author": "OmniaSolutions",
     "maintainer": "OmniaSolutions S.n.c di Boscolo Matteo & C",
     "website": "https://odooplm.omniasolutions.website",
@@ -68,6 +68,11 @@
         "views/plm_web3d_background.xml",
         "data/plm_web3d_background.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "plm_web_3d/static/src/js/share/share_product_image_3d.js",
+        ],
+    },
     "installable": True,
     "application": False,
     "auto_install": False,

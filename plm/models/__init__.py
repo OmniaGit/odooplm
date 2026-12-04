@@ -32,6 +32,7 @@ from . import (
     plm_descriptions,
 )  # Has to be before "product_product_extension" due to related field
 from . import product_product  # Has to be before "ir_attachment" due to related field
+from . import product_share_documents
 from . import (
     ir_attachment,
 )  # Has to be before "ir_attachment_relations" due to related field

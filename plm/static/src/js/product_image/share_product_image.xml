@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t
-        t-name="plm_sale_widget.PlmSaleProductImage"
+        t-name="plm.PlmShareProductImage"
         t-inherit="plm.PlmProductImage"
         t-inherit-mode="primary"
     >
@@ -14,22 +14,15 @@
         </xpath>
         <xpath expr="//span[hasclass('plm_product_image')]" position="after">
             <button
-                t-if="this.state.info.web3d"
+                t-foreach="this.buttons()"
+                t-as="button"
+                t-key="button.kind"
                 type="button"
-                class="o_plm_sale_3d btn btn-sm btn-link px-1 py-0 text-nowrap"
-                t-att-title="this.buttonTitle('3d')"
-                t-on-click="() => this.open('3d')"
+                t-attf-class="o_plm_share_{{ button.kind }} btn btn-sm btn-link px-1 py-0 text-nowrap"
+                t-att-title="button.title"
+                t-on-click="() => this.open(button.kind)"
             >
-                <i class="oi" data-icon="deployed_code"/> 3D
-            </button>
-            <button
-                t-if="this.state.info.pdf"
-                type="button"
-                class="o_plm_sale_pdf btn btn-sm btn-link px-1 py-0 text-nowrap"
-                t-att-title="this.buttonTitle('pdf')"
-                t-on-click="() => this.open('pdf')"
-            >
-                <i class="oi" data-icon="picture_as_pdf"/> PDF
+                <i class="oi" t-att-data-icon="button.icon"/> <t t-out="button.label"/>
             </button>
         </xpath>
     </t>

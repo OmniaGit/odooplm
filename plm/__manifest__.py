@@ -21,7 +21,7 @@
 ##############################################################################
 {
     "name": "Product Lifecycle Management",
-    "version": "20.0.1.0.52",
+    "version": "20.0.1.0.53",
     "author": "OmniaSolutions",
     "maintainer": "OmniaSolutions S.n.c di Boscolo Matteo & C",
     "website": "https://odooplm.omniasolutions.website",
@@ -101,6 +101,8 @@
             "plm/static/src/xml/mrp_bom_overview_table_inherit.xml",
             "plm/static/src/js/product_image/product_image.js",
             "plm/static/src/js/product_image/product_image.xml",
+            "plm/static/src/js/product_image/share_product_image.js",
+            "plm/static/src/js/product_image/share_product_image.xml",
             "plm/static/src/js/many2one_widget/many2one_widget.js",
             "plm/static/src/js/many2one_widget/many2one_widget.xml",
             # multilevel BoM tree shared by the PLM pages

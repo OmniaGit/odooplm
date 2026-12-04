@@ -211,3 +211,21 @@ msgstr "WorkShop 2"
 #: model_terms:ir.ui.view,arch_db:plm_web_3d.main_treejs_view
 msgid "WorkShop 3"
 msgstr "WorkShop 3"
+
+#. module: plm_web_3d
+#. odoo-javascript
+#: code:addons/plm_web_3d/static/src/js/share/share_product_image_3d.js:0
+msgid "3D"
+msgstr "3D"
+
+#. module: plm_web_3d
+#. odoo-javascript
+#: code:addons/plm_web_3d/static/src/js/share/share_product_image_3d.js:0
+msgid "Show the 3D model"
+msgstr "3D-Modell anzeigen"
+
+#. module: plm_web_3d
+#. odoo-python
+#: code:addons/plm_web_3d/models/product_share_documents.py:0
+msgid "No 3D model is available for this product."
+msgstr "Für dieses Produkt ist kein 3D-Modell verfügbar."

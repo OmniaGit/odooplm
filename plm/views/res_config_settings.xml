@@ -115,12 +115,18 @@
                              engineering_code or is in the latest revision for Purchase">
                             <field name="module_plm_sale_only_latest"/>
                         </setting>
+                        <setting help="The product of the sale order lines shows its image and the buttons PDF (the printout of its drawings) and 3D (with the 3D WebGL); the native CAD files are never shown">
+                            <field name="module_plm_sale_widget"/>
+                        </setting>
                     </block>
                     <block title="Purchase" name="plm_purchase" groups="plm.group_plm_admin">
 
                         <setting help="Allow to select only product that have
                             engineering_code and is in the latest revision for Purchase.">
                             <field name="module_plm_purchase_only_latest"/>
+                        </setting>
+                        <setting help="The product of the purchase order lines shows its image and the buttons PDF (the printout of its drawings) and 3D (with the 3D WebGL); the native CAD files are never shown">
+                            <field name="module_plm_purchase_widget"/>
                         </setting>
                     </block>
                     <block title="Client" name="plm_client" groups="plm.group_plm_admin">

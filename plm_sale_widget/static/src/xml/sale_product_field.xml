@@ -6,7 +6,7 @@
         t-inherit-mode="primary"
     >
         <div name="m2o_product" position="inside">
-            <PlmSaleProductImage t-props="this.plmProductImageProps()"/>
+            <PlmProductImage t-props="this.plmProductImageProps()"/>
         </div>
     </t>
     <t
@@ -15,7 +15,7 @@
         t-inherit-mode="primary"
     >
         <xpath expr="//div[@name='account_label_text_readonly']/div[1]" position="before">
-            <PlmSaleProductImage t-props="this.plmProductImageProps()"/>
+            <PlmProductImage t-props="this.plmProductImageProps()"/>
         </xpath>
     </t>
 </templates>

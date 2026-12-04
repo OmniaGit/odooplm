@@ -51,3 +51,4 @@ from . import test_cad_version
 from . import test_extra_file_upload
 from . import test_clean_released_backups
 from . import test_preview_filestore
+from . import test_share_documents
