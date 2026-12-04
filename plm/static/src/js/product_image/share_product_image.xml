@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
     <t
-        t-name="plm_sale_widget.PlmSaleProductImage"
+        t-name="plm.PlmShareProductImage"
         t-inherit="plm.PlmProductImage"
         t-inherit-mode="primary"
     >
@@ -18,7 +18,7 @@
                 t-as="button"
                 t-key="button.kind"
                 type="button"
-                t-attf-class="btn btn-sm btn-link px-1 py-0 text-nowrap o_plm_sale_{{ button.kind }}"
+                t-attf-class="btn btn-sm btn-link px-1 py-0 text-nowrap o_plm_share_{{ button.kind }}"
                 t-att-title="button.title"
                 t-on-click="() => this.openDocument(button)"
             >

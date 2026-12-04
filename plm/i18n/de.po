@@ -4486,3 +4486,53 @@ msgid ""
 msgstr ""
 "save_parent :  Es konnte keine Beziehung für Teil ({0}) mit Quelle ({1}) hergestellt werden. "
 ": {2}."
+
+#. module: plm
+#. odoo-javascript
+#: code:addons/plm/static/src/js/product_image/share_product_image.js:0
+msgid "PDF"
+msgstr "PDF"
+
+#. module: plm
+#. odoo-javascript
+#: code:addons/plm/static/src/js/product_image/share_product_image.js:0
+msgid "Show the PDF of the drawing"
+msgstr "PDF der Zeichnung anzeigen"
+
+#. module: plm
+#. odoo-python
+#: code:addons/plm/models/product_share_documents.py:0
+msgid "This product has no PDF to show."
+msgstr "Für dieses Produkt gibt es kein PDF zum Anzeigen."
+
+#. module: plm
+#. odoo-python
+#: code:addons/plm/models/product_share_documents.py:0
+msgid "This product has no document of this kind to show."
+msgstr "Für dieses Produkt gibt es kein Dokument dieser Art zum Anzeigen."
+
+#. module: plm
+#. odoo-python
+#: code:addons/plm/models/product_share_documents.py:0
+msgid "This document cannot be opened from here."
+msgstr "Dieses Dokument kann hier nicht geöffnet werden."
+
+#. module: plm
+#: model:ir.model.fields,field_description:plm.field_res_config_settings__module_plm_sale_widget
+msgid "Product image, PDF and 3D in the sale order lines"
+msgstr "Produktbild, PDF und 3D in den Verkaufsauftragszeilen"
+
+#. module: plm
+#: model:ir.model.fields,field_description:plm.field_res_config_settings__module_plm_purchase_widget
+msgid "Product image, PDF and 3D in the purchase order lines"
+msgstr "Produktbild, PDF und 3D in den Bestellzeilen"
+
+#. module: plm
+#: model_terms:ir.ui.view,arch_db:plm.view_plm_settings
+msgid "The product of the sale order lines shows its image and the buttons PDF (the printout of its drawings) and 3D (with the 3D WebGL); the native CAD files are never shown"
+msgstr "Das Produkt der Verkaufsauftragszeilen zeigt sein Bild und die Schaltflächen PDF (der Ausdruck seiner Zeichnungen) und 3D (mit 3D WebGL); die nativen CAD-Dateien werden nie angezeigt"
+
+#. module: plm
+#: model_terms:ir.ui.view,arch_db:plm.view_plm_settings
+msgid "The product of the purchase order lines shows its image and the buttons PDF (the printout of its drawings) and 3D (with the 3D WebGL); the native CAD files are never shown"
+msgstr "Das Produkt der Bestellzeilen zeigt sein Bild und die Schaltflächen PDF (der Ausdruck seiner Zeichnungen) und 3D (mit 3D WebGL); die nativen CAD-Dateien werden nie angezeigt"

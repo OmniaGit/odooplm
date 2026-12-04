@@ -21,7 +21,7 @@
 ##############################################################################
 {
     "name": "PLM Sale Widget",
-    "version": "19.0.1.0.0",
+    "version": "19.0.2.0.0",
     "author": "OmniaSolutions",
     "maintainer": "OmniaSolutions S.n.c di Boscolo Matteo & C",
     "website": "https://odooplm.omniasolutions.website",
@@ -32,22 +32,20 @@
     "contributors": [
         "Matteo Boscolo <matteo.boscolo@omniasolutions.eu>",
     ],
-    "summary": "Product image, 3D model and PDF in the sale order lines",
+    "summary": "Product image, PDF and 3D model in the sale order lines",
     "description": """
         The product of the sale order line shows its image (zoom on hover)
-        and two buttons: 3D (its 3D web model, the first of .3mf, .obj,
-        .stl) and PDF (the printout of its drawing). The native CAD files are
-        never shown nor opened from there.
-        The widget plm_sale_many2one_image does the same on any product field.
+        and the buttons of the documents it shares (widget
+        PlmShareProductImage of plm): PDF (the printout of its drawing) and,
+        with plm_web_3d, 3D (its 3D web model, the first of .3mf, .obj,
+        .stl). The native CAD files are never shown nor opened from there.
         """,
-    "depends": ["plm", "plm_web_3d", "sale"],
+    "depends": ["plm", "sale"],
     "data": [
         "views/sale_order.xml",
     ],
     "assets": {
         "web.assets_backend": [
-            "plm_sale_widget/static/src/js/sale_product_image.js",
-            "plm_sale_widget/static/src/xml/sale_product_image.xml",
             "plm_sale_widget/static/src/js/sale_product_field.js",
             "plm_sale_widget/static/src/xml/sale_product_field.xml",
         ],

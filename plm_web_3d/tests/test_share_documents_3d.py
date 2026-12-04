@@ -1,0 +1,75 @@
+# -*- coding: utf-8 -*-
+##############################################################################
+#
+#    OmniaSolutions, ERP-PLM-CAD Open Source Solutions
+#    Copyright (C) 2011-2026 https://OmniaSolutions.website
+#
+#    This program is free software: you can redistribute it and/or modify
+#    it under the terms of the GNU Affero General Public License as
+#    published by the Free Software Foundation, either version 3 of the
+#    License, or (at your option) any later version.
+#
+#    This program is distributed in the hope that it will be useful,
+#    but WITHOUT ANY WARRANTY; without even the implied warranty of
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#    GNU Affero General Public License for more details.
+#
+#    You should have received a copy of the GNU Affero General Public License
+#    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#
+##############################################################################
+from odoo.exceptions import UserError
+from odoo.tests import HttpCase, tagged
+
+from odoo.addons.plm.tests.test_share_documents import create_share_documents, share_document
+
+
+@tagged("post_install", "-at_install")
+class TestShareDocuments3d(HttpCase):
+    """The 3D web model among the shared documents: one, the first of .3mf,
+    .obj, .stl; the native CAD files are never listed, opened nor sent."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.product, cls.product_without_image, cls.native, cls.drawing = create_share_documents(
+            cls.env, "PLM-SHARE-3D"
+        )
+        # .stl and .obj linked to the product, .3mf a Web3DTree child of the
+        # native model only
+        cls.stl = share_document(cls.env, "PLM-SHARE-3D.stl", cls.product)
+        cls.obj = share_document(cls.env, "PLM-SHARE-3D.obj", cls.product)
+        cls.web3mf = share_document(cls.env, "PLM-SHARE-3D.3mf")
+        cls.env["ir.attachment.relation"].create(
+            {"parent_id": cls.native.id, "child_id": cls.web3mf.id, "link_kind": "Web3DTree"}
+        )
+
+    def test_web3d_listed(self):
+        for product in (self.product, self.product.product_tmpl_id):
+            info = product.get_plm_share_documents()
+            # .3mf first, even as a Web3DTree child only
+            self.assertEqual(info["web3d"]["id"], self.web3mf.id)
+            self.assertEqual(info["pdf"]["id"], self.drawing.id)
+        self.env["ir.attachment.relation"].search([("child_id", "=", self.web3mf.id)]).unlink()
+        self.assertEqual(self.product.get_plm_share_documents()["web3d"]["id"], self.obj.id)
+        self.obj.linkedcomponents = False
+        self.assertEqual(self.product.get_plm_share_documents()["web3d"]["id"], self.stl.id)
+        info = self.product_without_image.product_tmpl_id.get_plm_share_documents()
+        self.assertEqual(info, {"unique": False, "web3d": False, "pdf": False})
+
+    def test_actions(self):
+        action = self.product.action_plm_share_open("web3d")
+        self.assertTrue(action["url"].startswith("/plm/show_treejs_model?"))
+        self.assertIn(f"document_id={self.web3mf.id}", action["url"])
+        self.assertNotIn(f"document_id={self.native.id}&", action["url"] + "&")
+        with self.assertRaises(UserError):
+            self.product_without_image.action_plm_share_open("web3d")
+
+    def test_viewer_does_not_send_native_file(self):
+        # has_web3d is true for the native file (it has a Web3DTree child)
+        self.assertTrue(self.native.has_web3d)
+        self.authenticate("admin", "admin")
+        response = self.url_open(f"/plm/download_treejs_model?document_id={self.native.id}")
+        self.assertEqual(response.status_code, 500)
+        response = self.url_open(f"/plm/download_treejs_model?document_id={self.web3mf.id}")
+        self.assertEqual(response.status_code, 200)
