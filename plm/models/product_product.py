@@ -1314,10 +1314,6 @@ class ProductProduct(models.Model):
                 vals["is_engcode_editable"] = False
             vals.update(product.checkMany2oneClient(vals))
             vals = product.plm_sanitize(vals)
-            if not product.description or (
-                "description" in vals and not vals["description"]
-            ):
-                vals["description"] = "."
         res = super(ProductProduct, self).write(vals)
         ctx = self.env.context.copy()
         skip = ctx.get("skip_write_overload", False)
