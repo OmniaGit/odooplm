@@ -20,7 +20,7 @@
 ##############################################################################
 {
     "name": "Product Lifecycle Management",
-    "version": "18.0.21.0.44",
+    "version": "18.0.21.0.45",
     "author": "OmniaSolutions",
     "website": "https://github.com/OmniaGit/odooplm",
     "category": "Manufacturing/Product Lifecycle Management (PLM)",
@@ -84,6 +84,8 @@
             # many2one Widget
             "plm/static/src/js/product_image/product_image.js",
             "plm/static/src/js/product_image/product_image.xml",
+            "plm/static/src/js/product_image/share_product_image.js",
+            "plm/static/src/js/product_image/share_product_image.xml",
             "plm/static/src/js/many2one_widget/many2one_widget.js",
             "plm/static/src/js/many2one_widget/many2one_widget.xml",
             # multilevel BoM tree shared by the PLM pages

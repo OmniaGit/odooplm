@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
     <t
-        t-name="plm_sale_widget.PlmSaleProductImage"
+        t-name="plm.PlmShareProductImage"
         t-inherit="plm.PlmProductImage"
         t-inherit-mode="primary"
     >

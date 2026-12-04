@@ -4521,3 +4521,47 @@ msgstr ""
 #: model:ir.actions.server,name:plm.ir_cron_clean_released_backups_ir_actions_server
 msgid "Plm Clean Released Backups"
 msgstr "Plm pulizia backup dei documenti rilasciati"
+
+#. module: plm
+#. odoo-javascript
+#: code:addons/plm/static/src/js/product_image/share_product_image.js:0
+msgid "PDF"
+msgstr "PDF"
+
+#. module: plm
+#. odoo-javascript
+#: code:addons/plm/static/src/js/product_image/share_product_image.js:0
+msgid "Show the PDF of the drawing"
+msgstr "Mostra il PDF del disegno"
+
+#. module: plm
+#. odoo-python
+#: code:addons/plm/models/product_share_documents.py:0
+msgid "This document is not available for this product."
+msgstr "Questo documento non è disponibile per questo prodotto."
+
+#. module: plm
+#. odoo-python
+#: code:addons/plm/models/product_share_documents.py:0
+msgid "This document cannot be opened from here."
+msgstr "Questo documento non può essere aperto da qui."
+
+#. module: plm
+#: model:ir.model.fields,field_description:plm.field_res_config_settings__module_plm_sale_widget
+msgid "Product image, PDF and 3D in the sale order lines"
+msgstr "Immagine, PDF e 3D del prodotto nelle righe degli ordini di vendita"
+
+#. module: plm
+#: model:ir.model.fields,field_description:plm.field_res_config_settings__module_plm_purchase_widget
+msgid "Product image, PDF and 3D in the purchase order lines"
+msgstr "Immagine, PDF e 3D del prodotto nelle righe degli ordini di acquisto"
+
+#. module: plm
+#: model_terms:ir.ui.view,arch_db:plm.view_plm_settings
+msgid "The product of the sale order lines shows its image and the buttons PDF (the printout of its drawings) and 3D (with the 3D WebGL); the native CAD files are never shown"
+msgstr "Il prodotto delle righe degli ordini di vendita mostra la sua immagine e i pulsanti PDF (la stampa dei suoi disegni) e 3D (con il 3D WebGL); i file CAD nativi non vengono mai mostrati"
+
+#. module: plm
+#: model_terms:ir.ui.view,arch_db:plm.view_plm_settings
+msgid "The product of the purchase order lines shows its image and the buttons PDF (the printout of its drawings) and 3D (with the 3D WebGL); the native CAD files are never shown"
+msgstr "Il prodotto delle righe degli ordini di acquisto mostra la sua immagine e i pulsanti PDF (la stampa dei suoi disegni) e 3D (con il 3D WebGL); i file CAD nativi non vengono mai mostrati"

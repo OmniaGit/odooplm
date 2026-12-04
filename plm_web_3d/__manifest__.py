@@ -20,7 +20,7 @@
 ##############################################################################
 {
     "name": "PLM Web 3d Support",
-    "version": "18.0.3.0.18",
+    "version": "18.0.3.0.19",
     "author": "OmniaSolutions",
     "website": "https://github.com/OmniaGit/odooplm",
     "category": "Manufacturing/Product Lifecycle Management (PLM)",
@@ -45,6 +45,11 @@
         "views/ir_attachment.xml",
         "views/web_template.xml",
     ],
+    "assets": {
+        "web.assets_backend": [
+            "plm_web_3d/static/src/js/share/share_product_image_3d.js",
+        ],
+    },
     "installable": True,
     "application": False,
     "auto_install": False,

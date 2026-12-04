@@ -20,28 +20,26 @@
 ##############################################################################
 {
     "name": "PLM Sale Widget",
-    "version": "18.0.1.0.0",
+    "version": "18.0.2.0.0",
     "author": "OmniaSolutions",
     "website": "https://github.com/OmniaGit/odooplm",
     "category": "Manufacturing/Product Lifecycle Management (PLM)",
     "sequence": 15,
     "license": "AGPL-3",
-    "summary": "Product image, 3D model and PDF in the sale order lines",
+    "summary": "Product image, PDF and 3D model in the sale order lines",
     "description": """
         The product of the sale order line shows its image (zoom on hover)
-        and the buttons 3D (the 3D web model of its support files) and PDF
-        (the printout of its drawings). The native CAD files are never shown
-        nor downloadable from there.
-        The widget plm_sale_many2one_image does the same on any product field.
+        and the buttons of the documents it shares (widget
+        PlmShareProductImage of plm): PDF (the printout of its drawings) and,
+        with plm_web_3d, 3D (the 3D web model of its support files). The
+        native CAD files are never shown nor downloadable from there.
         """,
-    "depends": ["plm", "plm_web_3d", "sale"],
+    "depends": ["plm", "sale"],
     "data": [
         "views/sale_order.xml",
     ],
     "assets": {
         "web.assets_backend": [
-            "plm_sale_widget/static/src/js/sale_product_image.js",
-            "plm_sale_widget/static/src/xml/sale_product_image.xml",
             "plm_sale_widget/static/src/js/sale_product_field.js",
             "plm_sale_widget/static/src/xml/sale_product_field.xml",
         ],
