@@ -54,5 +54,23 @@
             <field name="report_name">plm.product_production_all_pdf_latest</field>
             <field name="binding_type">report</field>
         </record>
+
+        <record id="report_product_template_pdf" model="ir.actions.report">
+            <field name="name">PDF Drawings</field>
+            <field name="model">product.template</field>
+            <field name="binding_model_id" ref="product.model_product_template" />
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">plm.product_template_pdf</field>
+            <field name="binding_type">report</field>
+        </record>
+
+        <record id="report_product_template_pdf_latest" model="ir.actions.report">
+            <field name="name">Production PDF Drawings</field>
+            <field name="model">product.template</field>
+            <field name="binding_model_id" ref="product.model_product_template" />
+            <field name="report_type">qweb-html</field>
+            <field name="report_name">plm.product_template_production_pdf_latest</field>
+            <field name="binding_type">report</field>
+        </record>
     </data>
 </odoo>

@@ -2821,6 +2821,7 @@ msgstr "Altro"
 
 #. module: plm
 #: model:ir.actions.report,name:plm.report_product_product_pdf
+#: model:ir.actions.report,name:plm.report_product_template_pdf
 msgid "PDF Drawings"
 msgstr "Stampa I disegni PDF Relazionati"
 
@@ -3169,6 +3170,7 @@ msgstr "Disegni PDF di produzione primo livello"
 
 #. module: plm
 #: model:ir.actions.report,name:plm.report_product_product_pdf_latest
+#: model:ir.actions.report,name:plm.report_product_template_pdf_latest
 msgid "Production PDF Drawings"
 msgstr "Disegni PDF di produzione"
 

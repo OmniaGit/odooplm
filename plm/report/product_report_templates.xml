@@ -54,5 +54,13 @@
 	   		</div>
 	   </t>
 	</template>
+	<!-- printed from product.template: docs are already its variants -->
+	<template id="plm.product_template_pdf">
+	   <t t-call="plm.product_pdf" />
+	</template>
+
+	<template id="plm.product_template_production_pdf_latest">
+	   <t t-call="plm.product_production_pdf_latest" />
+	</template>
 
 </odoo>

@@ -90,9 +90,14 @@ class ReportProductPdf(models.AbstractModel):
         byteString = b"data:application/pdf;base64," + base64.b64encode(content)
         return byteString.decode("UTF-8")
 
+    # model of the docids the report is printed from
+    _products_model = "product.product"
+
     @api.model
     def _get_report_values(self, docids, data=None):
-        products = self.env["product.product"].browse(docids)
+        products = self.env[self._products_model].browse(docids)
+        if products._name == "product.template":
+            products = products.product_variant_ids
         return {"docs": products, "get_content": self.render_qweb_pdf}
 
 
@@ -119,3 +124,19 @@ class ReportProductionOneProductPdf(ReportProductPdf):
 class ReportProductionAllProductPdf(ReportProductPdf):
     _name = "report.plm.product_production_all_pdf_latest"
     _description = "Report pdf"
+
+
+class ReportTemplatePdf(ReportProductPdf):
+    """PDF Drawings printed from product templates: the drawings of their variants."""
+
+    _name = "report.plm.product_template_pdf"
+    _description = "Report pdf"
+    _products_model = "product.template"
+
+
+class ReportTemplateProductionPdf(ReportProductPdf):
+    """Production PDF Drawings printed from product templates: the released drawings of their variants."""
+
+    _name = "report.plm.product_template_production_pdf_latest"
+    _description = "Report pdf"
+    _products_model = "product.template"
