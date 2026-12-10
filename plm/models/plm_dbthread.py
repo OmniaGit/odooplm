@@ -61,16 +61,21 @@ class PlmDbthread(models.Model):
 
     @api.model
     def cleadUpPrevious(self, document_key, plm_dbthread_id):
-        for plm_dbthread_id in self.search(
+        """Close the saves of the document still open before plm_dbthread_id.
+
+        They were overtaken by a later save of the same document.
+        """
+        closing = self.browse(plm_dbthread_id)
+        for previous in self.search(
             [
                 ("id", "<", plm_dbthread_id),
                 ("documement_name_version", "=", document_key),
                 ("done", "=", False),
             ]
         ):
-            plm_dbthread_id.done = True
-            plm_dbthread_id.error_message = (
-                "Automatically close from tread %s " % self.threadCode
+            previous.done = True
+            previous.error_message = (
+                "Automatically closed by thread %s" % closing.threadCode
             )
 
     @api.model
@@ -116,8 +121,39 @@ class PlmDbthread(models.Model):
         return out
 
     def get_last_dbthread(self, document_key):
-        for dbthread in self.search(
-            [("documement_name_version", "=", document_key)], order="write_date desc"
-        ):
-            return dbthread
-        return self.env["plm.dbthread"]
+        """The last save of the document: the one created last.
+
+        Not the one written last: closing a save also closes the older ones
+        still open (cleadUpPrevious) in the same transaction, so they share
+        its write_date and could be taken for the last one.
+        """
+        return self.search(
+            [("documement_name_version", "=", document_key)], order="id desc", limit=1
+        )
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "done" in vals or "error_message" in vals:
+            self._refresh_document_errors()
+        return res
+
+    def _refresh_document_errors(self):
+        """Store again has_error on the documents these saves belong to.
+
+        has_error is stored and computed on the file, which the client uploads
+        before it says how the save ended: without this the result of a save
+        never reaches the document.
+        """
+        keys = set(self.mapped("documement_name_version")) - {False, ""}
+        if not keys:
+            return
+        codes = {key.rsplit("_", 1)[0] for key in keys}
+        documents = (
+            self.env["ir.attachment"]
+            .sudo()
+            .search([("engineering_code", "in", list(codes))])
+            .filtered(
+                lambda d: f"{d.engineering_code}_{d.engineering_revision}" in keys
+            )
+        )
+        documents._store_saving_error()

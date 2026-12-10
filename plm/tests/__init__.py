@@ -39,5 +39,6 @@ from . import test_support_files_filter
 from . import test_clean_released_backups
 from . import test_doc_bom_flat_sql
 from . import test_share_documents
+from . import test_save_error
 
 # vim:expandtab:smartindent:tabstop=4:softtabstop=4:shiftwidth=4:
