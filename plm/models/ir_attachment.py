@@ -1970,6 +1970,26 @@ class IrAttachment(models.Model):
                     return dbthread.error_message
         return ""
 
+    def _store_saving_error(self):
+        """Write has_error again from the last save of each document.
+
+        Written in SQL: has_error is not a change of the document, so its
+        write_date, which the client compares with its files (getLastTime),
+        must not move.
+        """
+        self.flush_recordset(["has_error"])
+        to_set = self.filtered(lambda d: d.has_error == d.is_last_save_ok())
+        if not to_set:
+            return
+        for value in (True, False):
+            ids = tuple(d.id for d in to_set if d.has_error != value)
+            if ids:
+                self.env.cr.execute(
+                    "UPDATE ir_attachment SET has_error = %s WHERE id IN %s",
+                    (value, ids),
+                )
+        to_set.invalidate_recordset(["has_error"])
+
     def is_last_save_ok(self):
         """ """
         for ir_attachment_id in self:
