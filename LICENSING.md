@@ -89,6 +89,7 @@ generated from those manifests.
 | `plm_product_description_language_helper` | AGPL-3.0-or-later | PLM Product Description Language Helper |
 | `plm_product_only_latest` | AGPL-3.0-or-later | Show only latest product version in production |
 | `plm_project` | AGPL-3.0-or-later | Connect odoo project with odooPLM |
+| `plm_project_timesheet` | AGPL-3.0-or-later | My Timesheets in the Project menu of the PLM |
 | `plm_purchase_only_latest` | AGPL-3.0-or-later | Show only latest product version in purchase |
 | `plm_purchase_share` | AGPL-3.0-or-later | Supplier document sharing: engineering documents of a purchase order from the portal |
 | `plm_purchase_widget` | AGPL-3.0-or-later | Product image, PDF and 3D model in the purchase order lines |

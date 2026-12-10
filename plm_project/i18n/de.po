@@ -87,6 +87,7 @@ msgstr "Projekte"
 #: model:ir.model,name:plm_project.model_project_project
 #: model_terms:ir.ui.view,arch_db:plm_project.plm_product_product_normal_form_view_inherit_plm_project
 #: model_terms:ir.ui.view,arch_db:plm_project.plm_project_product_extend
+#: model:ir.ui.menu,name:plm_project.plm_project_menu
 msgid "Project"
 msgstr "Projekt"
 
@@ -136,3 +137,14 @@ msgid ""
 msgstr ""
 "Sie können die Verknüpfung einer „Produkt bestätigt“-Aktivität nicht "
 "aufheben, wenn sie Ihnen nicht zugewiesen ist."
+
+#. module: plm_project
+#: model:ir.actions.act_window,name:plm_project.plm_project_action_my_projects
+#: model:ir.ui.menu,name:plm_project.plm_project_menu_my_projects
+msgid "My Projects"
+msgstr "Meine Projekte"
+
+#. module: plm_project
+#: model:ir.ui.menu,name:plm_project.plm_project_menu_my_tasks
+msgid "My Tasks"
+msgstr "Meine Aufgaben"

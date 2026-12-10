@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A timesheet user is not always a project user -->
+    <record id="plm_project.plm_project_menu" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('hr_timesheet.group_hr_timesheet_user'))]"/>
+    </record>
+
+    <menuitem
+        id="plm_project_menu_my_timesheets"
+        name="My Timesheets"
+        parent="plm_project.plm_project_menu"
+        action="hr_timesheet.act_hr_timesheet_line"
+        groups="hr_timesheet.group_hr_timesheet_user"
+        sequence="3"/>
+</odoo>

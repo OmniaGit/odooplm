@@ -88,6 +88,7 @@ msgstr "Progetti"
 #: model:ir.model,name:plm_project.model_project_project
 #: model_terms:ir.ui.view,arch_db:plm_project.plm_product_product_normal_form_view_inherit_plm_project
 #: model_terms:ir.ui.view,arch_db:plm_project.plm_project_product_extend
+#: model:ir.ui.menu,name:plm_project.plm_project_menu
 msgid "Project"
 msgstr "Progetto"
 
@@ -137,3 +138,14 @@ msgid ""
 msgstr ""
 "Non puoi scollegare un'attività \"Prodotto confermato\" se non ti è stata "
 "assegnata."
+
+#. module: plm_project
+#: model:ir.actions.act_window,name:plm_project.plm_project_action_my_projects
+#: model:ir.ui.menu,name:plm_project.plm_project_menu_my_projects
+msgid "My Projects"
+msgstr "I miei progetti"
+
+#. module: plm_project
+#: model:ir.ui.menu,name:plm_project.plm_project_menu_my_tasks
+msgid "My Tasks"
+msgstr "I miei lavori"

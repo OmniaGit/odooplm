@@ -48,6 +48,7 @@
         "views/product.xml",
         "views/project_task.xml",
         "views/mail_activity_type.xml",
+        "views/menu.xml",
     ],
     "installable": True,
     "application": False,

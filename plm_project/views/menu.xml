@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The projects of the user (the ones they manage), filter removable -->
+    <record id="plm_project_action_my_projects" model="ir.actions.act_window">
+        <field name="name">My Projects</field>
+        <field name="res_model">project.project</field>
+        <field name="domain">[("is_template", "=", False)]</field>
+        <field name="context">{'display_milestone_deadline': True, 'search_default_own_projects': 1}</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="project.view_project_kanban"/>
+        <field name="search_view_id" ref="project.view_project_project_filter"/>
+    </record>
+
+    <!-- Overview of the user's design work in the PLM menu; every entry is
+         shown to the users of its own app (plm_project_timesheet adds the
+         timesheet users to this folder) -->
+    <menuitem
+        id="plm_project_menu"
+        name="Project"
+        parent="plm.plm_menu"
+        sequence="13"
+        groups="project.group_project_user"/>
+
+    <menuitem
+        id="plm_project_menu_my_projects"
+        name="My Projects"
+        parent="plm_project.plm_project_menu"
+        action="plm_project.plm_project_action_my_projects"
+        groups="project.group_project_user"
+        sequence="1"/>
+
+    <menuitem
+        id="plm_project_menu_my_tasks"
+        name="My Tasks"
+        parent="plm_project.plm_project_menu"
+        action="project.action_view_my_task"
+        groups="project.group_project_user"
+        sequence="2"/>
+</odoo>

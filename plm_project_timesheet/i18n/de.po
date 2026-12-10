@@ -1,0 +1,18 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* plm_project_timesheet
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+"Language: de\n"
+
+#. module: plm_project_timesheet
+#: model:ir.ui.menu,name:plm_project_timesheet.plm_project_menu_my_timesheets
+msgid "My Timesheets"
+msgstr "Meine Zeiterfassungen"
