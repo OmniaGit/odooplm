@@ -169,6 +169,7 @@
                        context="{'kanban_view_ref':'plm.document_kanban_view',
         						 'list_view_ref':'plm.ir_attachment_list',
 								 'form_view_ref':'plm.view_attachment_form_plm_hinerit'}"/>
+                <field name="plm_source" optional="show"/>
             </xpath>
             <xpath expr="//field[@name='bom_line_ids']/list/field[@name='uom_id']" position="after">
                 <field name="itemnum"/>
