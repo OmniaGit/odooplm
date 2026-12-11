@@ -552,9 +552,11 @@ class PlmClient(models.TransientModel):
                     product.product_tmpl_id.id, bom_type, product, 0
                 ) or mrp_bom
             pool = {}
+            api_pool = {}
             if bom:
                 bom_type = bom.type
                 pool = bom._plm_bom_line_pool(document.id, bom_type)
+                api_pool = bom._plm_bom_line_api_pool(bom_type)
             children = []
             new_lines = 0
             summarized = {}
@@ -574,6 +576,8 @@ class PlmClient(models.TransientModel):
                         reusable_lines = pool.get(key)
                         if reusable_lines:
                             line_id = reusable_lines.pop(0).id
+                        elif api_pool.get(child_product.id):
+                            line_id = api_pool[child_product.id].pop(0).id
                         else:
                             new_lines += 1
                         if summarize_bom:

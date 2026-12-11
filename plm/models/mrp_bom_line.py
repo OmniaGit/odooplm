@@ -244,6 +244,14 @@ class MrpBomLineExtension(models.Model):
         index=True,
         help="This is the document object that declares this BoM.",
     )
+    plm_source = fields.Selection(
+        [("api", "API")],
+        string="Written by",
+        readonly=True,
+        copy=False,
+        help="Set on a line written by the API configurator: the next save of "
+        "the CAD document of this BoM takes it over, as one of its own lines.",
+    )
 
     type = fields.Selection(related="bom_id.type", string="Line BoM Type")
     itemnum = fields.Integer(

@@ -1035,6 +1035,41 @@ class MrpBomExtension(models.Model):
                 pool.setdefault(line_key, []).append(line)
         return pool
 
+    def _plm_bom_line_api_pool(self, bom_type):
+        """The lines of this BoM the API configurator wrote (plm_source api),
+        by component: a save from the CAD takes them over for the rows it has
+        no line of its own for, so the BoM does not get the same component
+        twice, once from API and once from the CAD (Matteo, 2026-12-11). A
+        line of API the CAD does not have stays as it is: API may write
+        components that are not in the CAD."""
+        pool = {}
+        for line in self.bom_line_ids:
+            if line.plm_source == "api" and line.type == bom_type:
+                pool.setdefault(line.product_id.id, []).append(line)
+        return pool
+
+    @api.model
+    def _plm_take_api_line(self, line, source_document_id, relation_attributes, bom_type):
+        """An API line becomes the line of the CAD row: the values
+        add_child_row would give a new line, written on the line of API, so a
+        production order pointing at it keeps its line."""
+        cutted_type = "none"
+        if relation_attributes.get("CUTTED_COMP"):
+            cutted_type = "client"
+        values = copy.deepcopy(relation_attributes)
+        values.update(
+            {
+                "source_id": source_document_id,
+                "plm_source": False,
+                "type": bom_type,
+                "cutted_type": cutted_type,
+            }
+        )
+        values.pop("bom_id", None)
+        values.pop("product_id", None)
+        line.write(values)
+        return line
+
     @api.model
     def saveRelationNew(self, clientArgs):
         product_product = self.env["product.product"]
@@ -1081,10 +1116,12 @@ class MrpBomExtension(models.Model):
             # overwrite each other on the 18.0 branch.
             #
             existing_lines = {}
+            api_lines = {}
             if mrp_bom_found_id:
                 bomType = mrp_bom_found_id.type
                 existing_lines = mrp_bom_found_id._plm_bom_line_pool(
                     parent_ir_attachment_id, bomType)
+                api_lines = mrp_bom_found_id._plm_bom_line_api_pool(bomType)
             bom_changed = False
             #
             # diff-based update: update/keep/add rows
@@ -1123,6 +1160,13 @@ class MrpBomExtension(models.Model):
                                 if mrp_bom_line_id.product_qty != incoming_qty:
                                     mrp_bom_line_id.product_qty = incoming_qty
                                     bom_changed = True
+                            elif api_lines.get(child_product_product_id):
+                                mrp_bom_line_id = self._plm_take_api_line(
+                                    api_lines[child_product_product_id].pop(0),
+                                    parent_ir_attachment_id,
+                                    relationAttributes,
+                                    bomType)
+                                bom_changed = True
                             else:
                                 mrp_bom_line_id = mrp_bom_found_id.add_child_row(child_product_product_id,
                                                                                  parent_ir_attachment_id,

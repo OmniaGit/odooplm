@@ -136,3 +136,52 @@ class PlmClientBomState(TransactionCase, PlmEntityCreator):
         self.assertFalse(state["bom_id"])
         self.assertFalse(state["children"][0]["product_id"])
         self.assertFalse(state["children"][0]["line_id"])
+
+    # --- the lines the API configurator wrote (Matteo, 2026-12-11) ---------
+
+    def _api_bom(self, children):
+        """The BoM API writes before the CAD saves: no source document, plm_source api."""
+        bom = self.env["mrp.bom"].create({"product_tmpl_id": self.parent.product_tmpl_id.id,
+                                          "product_id": self.parent.id,
+                                          "type": self.env["mrp.bom"]._plm_save_bom_type()})
+        for product, qty in children:
+            self.env["mrp.bom.line"].create({"bom_id": bom.id, "product_id": product.id,
+                                             "product_qty": qty, "plm_source": "api"})
+        return bom
+
+    def test_the_cad_takes_over_the_lines_of_api(self):
+        bom = self._api_bom([(self.bolt, 1), (self.nut, 1)])
+        api_ids = set(bom.bom_line_ids.ids)
+        state = self._ask([(self.bolt, self.bolt_doc), (self.nut, self.nut_doc)])
+        self.assertEqual(state["bom_id"], bom.id)
+        self.assertEqual({child["line_id"] for child in state["children"]}, api_ids)
+        self.assertEqual(state["lines_removed"], [])
+        self.env["mrp.bom"].saveRelationNew([
+            (self.parent_doc.id, self.parent.id, self.parent_doc.id),
+            [(self.bolt.id, self.bolt_doc.id, {"product_qty": 4, "itemnum": 5}),
+             (self.nut.id, self.nut_doc.id, {"product_qty": 1})],
+        ])
+        self.assertEqual(self._bom(), bom)
+        self.assertEqual(set(bom.bom_line_ids.ids), api_ids)
+        bolt = bom.bom_line_ids.filtered(lambda line: line.product_id == self.bolt)
+        self.assertEqual((bolt.product_qty, bolt.itemnum), (4, 5))
+        for line in bom.bom_line_ids:
+            self.assertEqual(line.source_id, self.parent_doc)
+            self.assertFalse(line.plm_source)
+
+    def test_a_line_of_api_the_cad_has_not_stays(self):
+        bom = self._api_bom([(self.bolt, 1), (self.nut, 2)])
+        nut = bom.bom_line_ids.filtered(lambda line: line.product_id == self.nut)
+        state = self._ask([(self.bolt, self.bolt_doc)])
+        self.assertEqual(state["lines_removed"], [])
+        self._save([(self.bolt, self.bolt_doc)])
+        self.assertEqual(len(bom.bom_line_ids), 2)
+        self.assertEqual((nut.plm_source, nut.product_qty, nut.source_id.id), ("api", 2, False))
+
+    def test_a_line_added_by_hand_is_not_taken_over(self):
+        bom = self._api_bom([])
+        by_hand = self.env["mrp.bom.line"].create(
+            {"bom_id": bom.id, "product_id": self.bolt.id, "product_qty": 1})
+        self._save([(self.bolt, self.bolt_doc)])
+        self.assertEqual(len(bom.bom_line_ids), 2)
+        self.assertFalse(by_hand.source_id)
