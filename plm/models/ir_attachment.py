@@ -4040,6 +4040,10 @@ class IrAttachment(models.Model):
             _comp_fields, doc_fields, _relation_fields = comp_val
             doc_fields["err_msg"] = ""
             doc_name = doc_fields.get("engineering_code", "")
+            if not doc_name:
+                # a document never saved to PLM: searching an empty code finds
+                # every attachment without one, Odoo's own included
+                continue
             doc_rev = doc_fields.get("engineering_revision", 0)
             hostname =doc_fields.get('HOST_NAME', '')
             hostpws  =doc_fields.get('HOST_PWS', '')
@@ -4091,6 +4095,10 @@ class IrAttachment(models.Model):
         structure = json.loads(structure)
         for doc_fields in structure:
             doc_name = doc_fields.get("engineering_code", "")
+            if not doc_name:
+                # never check out the attachments an empty code would find
+                doc_fields["checkout"] = False
+                continue
             doc_rev = doc_fields.get("engineering_revision", 0)
             document_ids = self.search(
                 [
