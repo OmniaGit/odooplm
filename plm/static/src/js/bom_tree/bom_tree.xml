@@ -3,13 +3,13 @@
     <t t-name="plm.PlmBomTree">
         <table t-attf-class="table table-sm o_plm_bom_tree {{ this.props.tableClass }}">
             <thead>
-                <t t-slot="header"/>
+                <t t-call-slot="header"/>
             </thead>
             <tbody>
                 <tr t-foreach="this.lines" t-as="line" t-key="line.path"
                     t-att-class="this.props.rowClass ? this.props.rowClass(line.row) : ''"
                     t-att-data-code="this.props.rowCode ? this.props.rowCode(line.row) : false">
-                    <t t-slot="row" line="line" toggle="() => this.toggle(line.path)"/>
+                    <t t-call-slot="row" line="line" toggle="() => this.toggle(line.path)"/>
                 </tr>
             </tbody>
         </table>
