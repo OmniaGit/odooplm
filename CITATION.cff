@@ -7,8 +7,8 @@ abstract: >-
   workflow with document check-out, and a browser based 3D and 2D viewer to the
   Odoo ERP, and integrates with the main CAD editors (SolidWorks, Inventor,
   Solid Edge, AutoCAD, ThinkDesign, FreeCAD, DraftSight) through a documented
-  REST API. The core module is LGPL so that other products can build on it; the
-  modules around it are AGPL.
+  REST API. The core module and the bridges to Odoo Enterprise are LGPL; the
+  other modules are AGPL.
 type: software
 authors:
   - family-names: "Boscolo"
@@ -18,8 +18,8 @@ authors:
     affiliation: "OmniaSolutions"
   - name: "OmniaSolutions"
     website: "https://www.omniasolutions.website"
-version: "19.0.1.0.17"
-date-released: "2026-08-12"
+version: "20.0.1.0.59"
+date-released: "2026-12-12"
 license:
   - AGPL-3.0-or-later
   - LGPL-3.0-or-later

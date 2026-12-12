@@ -150,9 +150,9 @@ setup(
         "Bug Tracker": "https://github.com/OmniaGit/odooplm/issues",
         "Docker images": "https://github.com/OmniaGit/DockerOdooPLM",
     },
-    # The distribution bundles every module of the suite: plm is LGPL-3, the 39
-    # add-ons shipped alongside it are AGPL-3. The SPDX `AND` says exactly that
-    # — both licences apply, to different parts — instead of flattening the
+    # The distribution bundles every module of the suite: plm and the six
+    # modules of the Enterprise bridges are LGPL-3, the others are AGPL-3. The
+    # SPDX `AND` says exactly that — both licences apply, to different parts — instead of flattening the
     # aggregate to the stricter one and hiding the LGPL core from the metadata.
     # Per-module licensing is declared in each __manifest__.py; LICENSING.md
     # maps the whole suite.
