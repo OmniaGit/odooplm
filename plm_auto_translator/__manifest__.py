@@ -9,7 +9,7 @@
     "summary": "PLM Auto Translator",
     "website": "https://odooplm.omniasolutions.website",
     "support": "https://github.com/OmniaGit/odooplm/issues",
-    "live_test_url": "https://v19.odooplm.cloud",
+    "live_test_url": "https://v20.odooplm.cloud",
     "description": """Automatically update translation files for PLM modules""",
     "depends": [
         "plm",

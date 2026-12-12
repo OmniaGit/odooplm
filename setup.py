@@ -45,6 +45,7 @@ ASSET_EXTENSIONS = {
     ".png", ".gif", ".jpg", ".jpeg", ".svg", ".ico",
     ".scss", ".css", ".js", ".ts", ".html", ".json",
     ".ttf", ".woff", ".woff2", ".eot", ".map",
+    ".hdr",  # the environments of the 3D viewer
 }
 
 
@@ -115,9 +116,13 @@ def build_package_info(addons):
             if _is_excluded(root):
                 dirs.clear()
                 continue
+            # The upgrade scripts live in directories named after a version,
+            # which are not python packages: they are shipped as data, or Odoo
+            # would update a database without running them.
+            is_upgrade = os.path.relpath(root, addon_abs).split(os.sep)[0] == "upgrades"
             for fname in files:
                 ext = os.path.splitext(fname)[1].lower()
-                if ext in ASSET_EXTENSIONS:
+                if ext in ASSET_EXTENSIONS or (is_upgrade and ext == ".py"):
                     rel = os.path.relpath(os.path.join(root, fname), addon_abs)
                     assets.append(rel)
 

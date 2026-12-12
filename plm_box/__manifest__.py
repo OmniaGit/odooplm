@@ -27,7 +27,7 @@
     "maintainer": "OmniaSolutions S.n.c di Boscolo Matteo & C",
     "website": "https://odooplm.omniasolutions.website",
     "support": "https://github.com/OmniaGit/odooplm/issues",
-    "live_test_url": "https://v19.odooplm.cloud",
+    "live_test_url": "https://v20.odooplm.cloud",
     "category": "Productivity/Documents",
     "sequence": 1,
     "summary": "Document management inside Odoo: nested folders, versions, check out and access rights, on standard Odoo attachments",

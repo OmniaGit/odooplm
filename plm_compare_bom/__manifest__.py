@@ -27,7 +27,7 @@
     "maintainer": "OmniaSolutions S.n.c di Boscolo Matteo & C",
     "website": "https://odooplm.omniasolutions.website",
     "support": "https://github.com/OmniaGit/odooplm/issues",
-    "live_test_url": "https://v19.odooplm.cloud",
+    "live_test_url": "https://v20.odooplm.cloud",
     "category": "Manufacturing/Product Lifecycle Management (PLM)",
     "sequence": 15,
     "summary": "Allow to compare two boms",
