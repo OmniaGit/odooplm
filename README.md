@@ -255,9 +255,6 @@ Extras follow the modules that declare them: `cad` (the conversion stack),
 The addons land in `odoo/addons`, so they are on the addons path with no
 further configuration.
 
-> **The 20.0 version is not on PyPI yet**: `pip install odooplm` installs the
-> 19.0 one. For Odoo 20.0 use the Docker images or a git clone.
-
 > `cadquery` is installed from git in `aaa_requirements.txt`, because no PyPI
 > release carries the OCP build the STEP reader needs. PyPI forbids a URL in a
 > wheel's dependencies, so `pip install "odooplm[cad]"` takes the PyPI release

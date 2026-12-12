@@ -27,7 +27,7 @@
     "website": "https://odooplm.omniasolutions.website",
     "support": "https://github.com/OmniaGit/odooplm/issues",
     "category": "Manufacturing/Product Lifecycle Management (PLM)",
-    "live_test_url": "https://v19.odooplm.cloud",
+    "live_test_url": "https://v20.odooplm.cloud",
     "sequence": 15,
     "license": "LGPL-3",
     "development_status": "Production/Stable",
