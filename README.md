@@ -5,15 +5,14 @@ developed and maintained by [OmniaSolutions](https://www.omniasolutions.website)
 It integrates Odoo with the most popular CAD editors and provides document
 management, BOM versioning, revision workflows, and a browser-based 3D/2D viewer.
 
-This branch targets **Odoo 20.0** and contains **40 modules**, all built on the
-core `plm` module. The migration from 19.0 is in progress: the modules not yet
-ported are declared `installable: False` in their manifest, and are ported one by
-one. Until then, the 19.0 branch is the one to run in production.
+This branch targets **Odoo 20.0** and contains **43 modules**, all built on the
+core `plm` module. The 20.0 version is **released**: the migration from 19.0 is
+complete and every module is installable.
 
 > 📖 Wiki (install, CAD client, user guide, FAQ): **https://github.com/OmniaGit/odooplm/wiki**
 > 🌐 Full documentation: **https://odooplm.omniasolutions.website**
 > 🐛 Issues and support: **https://github.com/OmniaGit/odooplm/issues**
-> 🚀 Live demo: **https://v20.odooplm.cloud** — `admin` / `admin`, database `odooplm`
+> 🚀 Live demo: **https://v20.odooplm.cloud** — `admin` / `admin`, database `v20`
 
 ---
 
@@ -24,14 +23,9 @@ and on Docker Hub. A single command gives you Odoo with the whole community PLM
 suite in the addons path, a PostgreSQL database and a working PLM server on the
 first boot — no database wizard, no dependency installation.
 
-> **Odoo 20.0 images are not published yet.** They are built on top of the
-> official `odoo` image, which has no 20.0 tag so far: the 20.0 images follow as
-> soon as it does. Until then the images below are the **19.0** ones, built from
-> the 19.0 branch of this repository.
-
 ```bash
-git clone --branch 19.0 https://github.com/OmniaGit/DockerOdooPLM.git odooplm-19
-cd odooplm-19
+git clone --branch 20.0 https://github.com/OmniaGit/DockerOdooPLM.git odooplm-20
+cd odooplm-20
 docker compose up
 ```
 
@@ -49,8 +43,8 @@ drawings and the spare parts manual that prints from them. Log in with
 
 | Registry | Tags |
 |---|---|
-| GHCR | `ghcr.io/omniagit/odooplm:19.0` · `19.0-slim` · `19.0-demo` · `19.0-slim-demo` |
-| Docker Hub | `mboscolo/odooplm:19.0` · `19.0-slim` · `19.0-demo` · `19.0-slim-demo` |
+| GHCR | `ghcr.io/omniagit/odooplm:20.0` · `20.0-slim` · `20.0-demo` · `20.0-slim-demo` |
+| Docker Hub | `mboscolo/odooplm:20.0` · `20.0-slim` · `20.0-demo` · `20.0-slim-demo` |
 
 The images are rebuilt every week, against both the PLM sources and the official
 Odoo image, and every build is started and verified before it is published.
@@ -87,7 +81,7 @@ XML-RPC. Connection parameters:
 | Protocol | `https` | `http` |
 | Host | `v20.odooplm.cloud` | `localhost` |
 | Port | `443` | `8069` |
-| Database | `odooplm` | `odooplm` |
+| Database | `v20` | `odooplm` |
 | User / password | `admin` / `admin` | `admin` / `admin` |
 
 > Behind a TLS reverse proxy, point the client at **443 over `https`**, not at 80.
@@ -153,6 +147,7 @@ XML-RPC. Connection parameters:
 | `plm_pdf_workorder` | Attach PLM PDF documents to MRP work orders |
 | `plm_pdf_workorder_enterprise` | Enterprise variant of the above |
 | `plm_project` | Link Odoo Projects to PLM documents and components |
+| `plm_project_timesheet` | My Timesheets in the Project menu of the PLM |
 | `plm_consumption_plans` | Reference maintenance and consumption plans for products and BOM lines |
 
 ### Purchasing & Sales
@@ -160,6 +155,8 @@ XML-RPC. Connection parameters:
 | Module | Description |
 |---|---|
 | `plm_purchase_share` | Share PLM documents with purchase orders |
+| `plm_purchase_widget` | Product image, PDF and 3D model in the purchase order lines |
+| `plm_sale_widget` | Product image, PDF and 3D model in the sale order lines |
 | `plm_purchase_only_latest` | Restrict purchasing to latest-revision parts only |
 | `plm_sale_only_latest` | Restrict sales to latest-revision parts only |
 | `plm_product_only_latest` | Enforce latest-revision constraint on products |
@@ -225,8 +222,8 @@ server. To add OdooPLM to an Odoo instance you already run, follow this section.
 ### Requirements
 
 The core `plm` module declares **no external Python dependency** — it installs on
-a stock Odoo 20.0, and pulls in `base`, `board`, `product`, `mrp` and
-`stock_account`. The extra packages belong to specific optional modules:
+a stock Odoo 20.0, and pulls in `base`, `board`, `product`, `mrp`,
+`stock_account` and `web_hierarchy`. The extra packages belong to specific optional modules:
 
 | Module | Python packages |
 |---|---|
@@ -257,6 +254,9 @@ Extras follow the modules that declare them: `cad` (the conversion stack),
 `pack` (`plm_pack_and_go`), `translate` (`plm_auto_translator`), `full` (all).
 The addons land in `odoo/addons`, so they are on the addons path with no
 further configuration.
+
+> **The 20.0 version is not on PyPI yet**: `pip install odooplm` installs the
+> 19.0 one. For Odoo 20.0 use the Docker images or a git clone.
 
 > `cadquery` is installed from git in `aaa_requirements.txt`, because no PyPI
 > release carries the OCP build the STEP reader needs. PyPI forbids a URL in a
