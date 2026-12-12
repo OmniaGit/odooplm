@@ -352,6 +352,10 @@ The suite is deliberately split in two.
 The core module `plm` is **LGPL-3**: it can be integrated into other products,
 including proprietary ones, without those products having to be published.
 
+Six more modules are **LGPL-3** too: the bridges to Odoo Enterprise
+(`plm_ent_breakages_helpdesk`, `plm_pdf_workorder_enterprise`, `plm_mcp_odoo_ai`)
+and the modules they build on (`plm_breakages`, `plm_pdf_workorder`, `plm_mcp`).
+
 Every other module is **AGPL-3**: extending them, distributing the result or
 serving it over a network carries the obligation to publish the work under the
 same licence. The intent is simple — anyone is welcome to build on the core,

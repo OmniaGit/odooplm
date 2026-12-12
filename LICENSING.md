@@ -103,7 +103,7 @@ generated from those manifests.
 | `plm_web_revision` | AGPL-3.0-or-later | PLM Revision from web side |
 | `plm_workflow_custom_action` | AGPL-3.0-or-later | Custom automated actions on the engineering workflow of parts and documents |
 
-40 modules: 7 LGPL-3.0-or-later, 33 AGPL-3.0-or-later.
+43 modules: 7 LGPL-3.0-or-later, 36 AGPL-3.0-or-later.
 
 ### Code outside the modules
 
