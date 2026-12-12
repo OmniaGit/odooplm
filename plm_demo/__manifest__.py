@@ -20,7 +20,7 @@
 ##############################################################################
 {
     "name": "PLM Demo Data",
-    "version": "20.0.1.2.1",
+    "version": "20.0.1.2.2",
     "images": ["static/description/cover.gif"],
     "author": "OmniaSolutions",
     "maintainer": "OmniaSolutions S.n.c di Boscolo Matteo & C",

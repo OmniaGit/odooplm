@@ -3,7 +3,7 @@
     "name": "PLM Auto Translator",
     "author": "OmniaSolutions",
     "maintainer": "OmniaSolutions S.n.c di Boscolo Matteo & C",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "category": "Manufacturing/Product Lifecycle Management (PLM)",
     "images": ["static/description/cover.gif"],
     "summary": "PLM Auto Translator",

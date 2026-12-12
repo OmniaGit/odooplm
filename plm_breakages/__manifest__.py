@@ -25,7 +25,7 @@
 
 {
     "name": "PLM Breakages",
-    "version": "20.0.1.0.1",
+    "version": "20.0.1.0.2",
     "images": ["static/description/cover.gif"],
     "author": "OmniaSolutions",
     "maintainer": "OmniaSolutions S.n.c di Boscolo Matteo & C",
