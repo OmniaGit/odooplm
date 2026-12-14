@@ -17,11 +17,19 @@ from werkzeug.exceptions import HTTPException
 def _plm_document(doc_id):
     """The PLM document with that id, as the user, or an empty recordset.
 
-    These are the CAD client's routes: they write the file, the preview and the
-    printout of a PLM document. Browsing whatever id was given let them write
-    on any attachment the user may write -- the one of an invoice, say. The
-    write access itself has always been checked by the ORM.
+    These are the CAD client's routes: they read and write the file, the
+    preview and the printout of a PLM document. Browsing whatever id was given
+    let them write on any attachment the user may write -- the one of an
+    invoice, say. The write access itself has always been checked by the ORM.
+
+    An id taken from the url is a string, and it must be searched as an
+    integer: since odoo/odoo#303349 the search of ir.attachment checks the
+    domain again in Python, where '12' is not 12 and no document is found.
     """
+    try:
+        doc_id = int(doc_id)
+    except (TypeError, ValueError):
+        return request.env["ir.attachment"]
     return request.env["ir.attachment"].search(
         [("id", "=", doc_id), ("is_plm", "=", True)], limit=1
     )
@@ -245,8 +253,7 @@ class UploadDocument(Controller):
         # plm.access node decide. A document the user may not read is not found,
         # the same answer an unknown id gets, and the structure it builds is
         # read the same way, so a child nobody may see does not travel either.
-        for ir_attachment_id in request.env['ir.attachment'].search([('id','=', attachment_id),
-                                                                     ('is_plm','=', True)]):
+        for ir_attachment_id in _plm_document(attachment_id):
             try:
                 return Response(json.dumps(ir_attachment_id.download_structure(hostname,
                                                                                hostpws,
@@ -283,8 +290,7 @@ class UploadDocument(Controller):
                             status=403,
                             response=f"No permissions to download {attachment_id}")
         # As the user: see plm_download_structure above.
-        for ir_attachment_id in request.env['ir.attachment'].search([('id','=', attachment_id),
-                                                                     ('is_plm','=', True)]):
+        for ir_attachment_id in _plm_document(attachment_id):
             return request.env['ir.binary']._get_stream_from(ir_attachment_id,
                                                              field_name='raw').get_response()
         return Response(mimetype="text/plain",
