@@ -118,6 +118,15 @@ class PlmPreviewRoutes(HttpCase):
             self.assertNotEqual(self._status("plm_route_outsider", url), 200, route)
             self.assertEqual(self._status("plm_route_insider", url), 200, route)
 
+    def test_the_download_routes_answer_404_to_an_id_that_is_no_document(self):
+        plain = self.env["ir.attachment"].create({"name": "invoice.pdf", "raw": b"x"})
+        for route in ("/plm/download", "/plm/download_structure"):
+            for wrong_id in ("abc", "", "0", plain.id):
+                url = "%s?attachment_id=%s&hostname=host&hostpws=pws" % (route, wrong_id)
+                self.assertEqual(
+                    self._status("plm_route_insider", url), 404, "%s %r" % (route, wrong_id)
+                )
+
     def test_the_download_routes_need_a_plm_group(self):
         outsider = self.env["res.users"].create(
             {
