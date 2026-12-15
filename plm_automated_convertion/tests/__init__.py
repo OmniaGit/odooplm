@@ -25,3 +25,4 @@ from . import test_queue_dispatch
 from . import test_convert_wizard
 from . import test_missing_libraries
 from . import test_convert_format_admin
+from . import test_no_cad_exchanger

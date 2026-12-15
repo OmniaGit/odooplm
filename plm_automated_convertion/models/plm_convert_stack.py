@@ -199,11 +199,8 @@ class PlmConvertStack(models.Model):
         return out
     def getFileConverted(self, newFileName=False):
         targetExtention = self.convrsion_rule.end_format
-        cadExange_path = self.env.ref("plm_automated_convertion.odoo_cadexcange")
         if self.server_id.is_internal:
-            return self.start_document_id.convert_to_format(
-                targetExtention, cadExange_path.value
-            )
+            return self.start_document_id.convert_to_format(targetExtention)
         else:
             # questa e sbagliata deve prendere il server che e' configurato
 

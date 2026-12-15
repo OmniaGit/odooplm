@@ -154,6 +154,10 @@ Conversion templates, CAD Versions, Queue, Massive CAD version update.
 
 ## What changes
 
+- CAD Exchanger is gone (decided 2026-12-15: the product is no longer
+  usable nor sellable): its 1271 formats, its path parameter `Cad Excange Cli`
+  and its branch of `convert_to_format`. Some of its records had taken the xml
+  ids of internal formats, which Odoo did not offer since; they are back.
 - The push to the CadWebServer goes away: `saveas`, `isalive`, kill
   process, process list, `getAvailableExtention`, the parameter
   `plm_convetion_server` (also used by Pack & Go, which takes the documents
