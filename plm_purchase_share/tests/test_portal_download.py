@@ -102,3 +102,18 @@ class TestPortalDownload(HttpCase):
         response = self._download(order)
         self.assertIn(response.status_code, (302, 303))
         self.assertTrue(response.headers["Location"].endswith("/my"))
+
+    def test_order_page_line_icons(self):
+        order = self._order(self.released + self.draft + self.no_drawing + self.released_no_pdf)
+        self.authenticate(self.portal_user.login, self.portal_user.login)
+        page = self.url_open(order.get_portal_url())
+        self.assertEqual(page.status_code, 200)
+        # the download button only for the product with a PDF to print
+        self.assertIn(f"/report/html/plm.product_production_pdf_latest/{self.released.id}", page.text)
+        self.assertNotIn(
+            f"/report/html/plm.product_production_pdf_latest/{self.released_no_pdf.id}", page.text
+        )
+        # released without a PDF: red icon, with its own tooltip
+        self.assertEqual(page.text.count('title="Released drawing without a PDF to print"'), 1)
+        # draft and no drawing: red icon, not released
+        self.assertEqual(page.text.count('title="Document not already released"'), 2)
