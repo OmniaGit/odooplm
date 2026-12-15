@@ -48,6 +48,18 @@
         inherit_id="purchase.portal_my_purchase_order"
         active="True"
     >
+        <!-- back from the ZIP download when no product had a released drawing -->
+        <xpath expr="//div[@id='quote_content']/div[hasclass('alert')][last()]" position="after">
+            <div
+                t-if="request.params.get('plm_download') == 'no_drawings'"
+                id="plm_download_no_drawings"
+                class="alert alert-warning alert-dismissible d-print-none"
+                role="alert"
+            >
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="close" />
+                <strong>No product of this order has a released drawing yet: there is nothing to download.</strong>
+            </div>
+        </xpath>
         <xpath expr="//a[@id='print_invoice_report']" position="after">
             <t
                 t-if="request.env.user.has_group('plm_purchase_share.group_plm_purchase_portal_user')"

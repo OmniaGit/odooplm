@@ -6,6 +6,23 @@ from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.exceptions import AccessError, MissingError
 from odoo.http import request
 
+from odoo.addons.plm.report.book_collector import isPdf
+
+# the report of the drawings a product gives on the portal
+PORTAL_REPORT = "report.plm.product_production_pdf_latest"
+
+
+def portal_drawings(product):
+    """The drawings of the product the portal gives: the documents the portal
+    report prints, released or under modify, with a PDF to print."""
+    # bin_size: only whether the printout exists is read, not its content
+    product = product.sudo().with_context(bin_size=True)
+    return [
+        document
+        for _product, document in product.env[PORTAL_REPORT].getDocument(product, True)
+        if (document.printout and document.printout != "None") or isPdf(document.name)
+    ]
+
 
 class PortalPurchaseDownload(CustomerPortal):
 
@@ -28,36 +45,24 @@ class PortalPurchaseDownload(CustomerPortal):
 
         zip_buffer = io.BytesIO()
         zip_file = zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED)
-
-        report_action = request.env.ref("plm.report_product_product_pdf_latest").sudo()
-
-        Report = request.env["ir.actions.report"].sudo()
-
-        for line in order.order_line:
-            product = line.product_id
-            if not product:
+        report = request.env[PORTAL_REPORT]
+        written = 0
+        # a product on several lines gets one file
+        for product in order.order_line.product_id:
+            if not portal_drawings(product):
+                # no released drawing: no file, never an empty PDF
                 continue
-
-            html_content, _ = report_action._render_qweb_html(
-                "plm.report_product_product_pdf_latest", product.id
-            )
-
-            wrapped_html = f"""
-                            <html>
-                                <main>
-                                    {html_content}
-                                </main>
-                            </html>
-                        """
-
-            bodies = Report._prepare_html(wrapped_html)[0]
-
-            pdf_content = Report._run_wkhtmltopdf(bodies)
-
+            # the same rendering as the report the line downloads
+            pdf_content = report._render_qweb_pdf(product.sudo(), -1, True)
             filename = f"{product.display_name.replace('/', '_')}.pdf"
             zip_file.writestr(filename, pdf_content)
-
+            written += 1
         zip_file.close()
+        if not written:
+            # back to the order, which tells there is nothing to download
+            return request.redirect(
+                order.get_portal_url(query_string="&plm_download=no_drawings")
+            )
         zip_buffer.seek(0)
 
         zip_filename = f"PO_{order.name}_Documents.zip"
