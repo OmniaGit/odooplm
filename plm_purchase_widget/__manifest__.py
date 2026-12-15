@@ -20,7 +20,7 @@
 ##############################################################################
 {
     "name": "PLM Purchase Widget",
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.1.0",
     "author": "OmniaSolutions",
     "website": "https://github.com/OmniaGit/odooplm",
     "category": "Manufacturing/Product Lifecycle Management (PLM)",
@@ -33,10 +33,13 @@
         PlmShareProductImage of plm): PDF (the printout of its drawings) and,
         with plm_web_3d, 3D (the 3D web model of its support files). The
         native CAD files are never shown nor downloadable from there.
+        A setting of the PLM settings (Purchase) chooses the workflow state
+        from which the documents are shown: draft (all), confirmed or released.
         """,
     "depends": ["plm", "purchase"],
     "data": [
         "views/purchase_order.xml",
+        "views/res_config_settings.xml",
     ],
     "assets": {
         "web.assets_backend": [

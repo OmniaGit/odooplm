@@ -76,9 +76,15 @@ class ProductProduct(models.Model):
         version, <kind>: [{"id", "name"}]}, by id and name only."""
         self.ensure_one()
         # sudo: only names are sent, the files are opened by the action below
+        return self._plm_share_info(self.sudo()._plm_share_documents())
+
+    def _plm_share_info(self, documents_by_kind):
+        """What the widget shows for the given documents ({kind: ir.attachment}):
+        {"unique": the image version, <kind>: [{"id", "name"}]}."""
+        self.ensure_one()
         product = self.sudo()
         result = {"unique": _image_unique(self)}
-        for kind, documents in product._plm_share_documents().items():
+        for kind, documents in documents_by_kind.items():
             result[kind] = [
                 {"id": document.id, "name": product._plm_share_document_name(kind, document)}
                 for document in documents
@@ -88,12 +94,16 @@ class ProductProduct(models.Model):
     def action_plm_share_open(self, kind, document_id):
         """Open a document listed by get_plm_share_documents, and only those."""
         self.ensure_one()
-        product = self.sudo()
-        documents = product._plm_share_documents().get(kind)
+        return self._plm_share_open(self.sudo()._plm_share_documents(), kind, document_id)
+
+    def _plm_share_open(self, documents_by_kind, kind, document_id):
+        """Open a document of the given ones ({kind: ir.attachment}), and only those."""
+        self.ensure_one()
+        documents = documents_by_kind.get(kind)
         document = documents and documents.filtered(lambda doc: doc.id == document_id)
         if not document:
             raise UserError(_("This document is not available for this product."))
-        return product._plm_share_document_action(kind, document)
+        return self.sudo()._plm_share_document_action(kind, document)
 
 
 class ProductTemplate(models.Model):

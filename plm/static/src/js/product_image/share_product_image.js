@@ -21,9 +21,13 @@ export class PlmShareProductImage extends PlmProductImage {
     static template = "plm.PlmShareProductImage";
     static components = {...PlmProductImage.components, Dropdown, DropdownItem};
     static infoKind = "share";
+    // the server methods that list and open the shared documents; a widget
+    // sets its own, and the server decides what it gives (plm_purchase_widget)
+    static listMethod = "get_plm_share_documents";
+    static openMethod = "action_plm_share_open";
 
     async fetchInfo(props) {
-        return this.orm.call(props.resModel, "get_plm_share_documents", [[props.resId]]);
+        return this.orm.call(props.resModel, this.constructor.listMethod, [[props.resId]]);
     }
 
     get buttons() {
@@ -45,7 +49,7 @@ export class PlmShareProductImage extends PlmProductImage {
     }
 
     async openDocument(kind, document) {
-        const action = await this.orm.call(this.props.resModel, "action_plm_share_open", [
+        const action = await this.orm.call(this.props.resModel, this.constructor.openMethod, [
             [this.props.resId],
             kind,
             document.id,
