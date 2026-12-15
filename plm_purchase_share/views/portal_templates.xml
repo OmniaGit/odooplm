@@ -19,7 +19,12 @@
                 t-set="doc"
                 t-value="line.product_id.linkeddocuments.filtered(lambda a: a.document_type == '2d')[:1]"
             />
-            <t t-if="doc.engineering_state in ['released', 'undermodify']">
+            <t t-if="doc.engineering_state in ['released', 'undermodify'] and not line.product_id._plm_portal_drawings()">
+	            <td id="single_product_download" title="Released drawing without a PDF to print">
+	                <i class="fa fa-ban" style="color: red; font-weight: bold;" />
+	            </td>
+            </t>
+            <t t-elif="doc.engineering_state in ['released', 'undermodify']">
             <td id="single_product_download">
                 <t
                     t-if="doc and request.env.user.has_group('plm_purchase_share.group_plm_purchase_portal_user')"

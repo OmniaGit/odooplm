@@ -40,6 +40,11 @@ msgid "Document not already released"
 msgstr "Documento non ancora rilasciato"
 
 #. module: plm_purchase_share
+#: model_terms:ir.ui.view,arch_db:plm_purchase_share.plm_purchase_order_portal_content
+msgid "Released drawing without a PDF to print"
+msgstr "Disegno rilasciato senza PDF da stampare"
+
+#. module: plm_purchase_share
 #: model:res.groups,name:plm_purchase_share.group_plm_purchase_portal_user
 msgid "Purchase Portal user"
 msgstr ""

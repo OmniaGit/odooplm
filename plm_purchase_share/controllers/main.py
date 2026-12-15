@@ -6,22 +6,7 @@ from odoo.addons.portal.controllers.portal import CustomerPortal
 from odoo.exceptions import AccessError, MissingError
 from odoo.http import request
 
-from odoo.addons.plm.report.book_collector import isPdf
-
-# the report of the drawings a product gives on the portal
-PORTAL_REPORT = "report.plm.product_production_pdf_latest"
-
-
-def portal_drawings(product):
-    """The drawings of the product the portal gives: the documents the portal
-    report prints, released or under modify, with a PDF to print."""
-    # bin_size: only whether the printout exists is read, not its content
-    product = product.sudo().with_context(bin_size=True)
-    return [
-        document
-        for _product, document in product.env[PORTAL_REPORT].getDocument(product, True)
-        if (document.printout and document.printout != "None") or isPdf(document.name)
-    ]
+from odoo.addons.plm_purchase_share.models.product_product import PORTAL_REPORT
 
 
 class PortalPurchaseDownload(CustomerPortal):
@@ -49,7 +34,7 @@ class PortalPurchaseDownload(CustomerPortal):
         written = 0
         # a product on several lines gets one file
         for product in order.order_line.product_id:
-            if not portal_drawings(product):
+            if not product._plm_portal_drawings():
                 # no released drawing: no file, never an empty PDF
                 continue
             # the same rendering as the report the line downloads
