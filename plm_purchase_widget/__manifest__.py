@@ -39,10 +39,13 @@
         PlmShareProductImage of plm): PDF (the printout of its drawing) and,
         with plm_web_3d, 3D (its 3D web model, the first of .3mf, .obj,
         .stl). The native CAD files are never shown nor opened from there.
+        A setting of the PLM settings (Purchase) chooses the workflow state
+        from which the documents are shown: draft (all), confirmed or released.
         """,
     "depends": ["plm", "purchase"],
     "data": [
         "views/purchase_order.xml",
+        "views/res_config_settings.xml",
     ],
     "assets": {
         "web.assets_backend": [
