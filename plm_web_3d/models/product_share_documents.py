@@ -62,6 +62,7 @@ class ProductProduct(models.Model):
                 lambda doc: os.path.splitext(doc.name or "")[1].lower() in WEB3D_PRIORITY
             )
         )
+        candidates = self._plm_share_candidates(kind, candidates)
         for extension in WEB3D_PRIORITY:
             found = candidates.filtered(
                 lambda doc: os.path.splitext(doc.name or "")[1].lower() == extension
