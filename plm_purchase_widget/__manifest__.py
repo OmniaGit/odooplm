@@ -21,7 +21,7 @@
 ##############################################################################
 {
     "name": "PLM Purchase Widget",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "author": "OmniaSolutions",
     "maintainer": "OmniaSolutions S.n.c di Boscolo Matteo & C",
     "website": "https://odooplm.omniasolutions.website",
