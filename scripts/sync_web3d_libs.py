@@ -11,7 +11,9 @@ The files copied are found, not listed by hand:
 
 * every file reached by following the ES module imports from the viewer's own
   code (plm_web_3d/static/src and plm_web_3d/static/lib/odoocad), the bare
-  specifier "three" being the import map entry of views/web_template.xml;
+  specifier "three" being the import map entry of views/web_template.xml
+  (the Odoo module specifiers, @web/... or @plm/..., are left to the asset
+  bundle);
 * every library file the viewer's code or views name in a string
   (".../plm_web_3d/static/lib/three.js/...", e.g. the measurement font);
 * the LICENSE files of the folders they come from.
@@ -168,6 +170,10 @@ def collect(sources):
                     todo.append(hit + (own,))
                 elif not os.path.isfile(target):
                     problems.append("%s imports %s, which does not exist" % (own, spec))
+            elif spec.startswith("@"):
+                # an Odoo module (@web/..., @plm/...): the asset bundle serves
+                # it, nothing to copy from the libraries
+                continue
             else:
                 problems.append("%s imports the unknown specifier %s" % (own, spec))
 
