@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_plm_settings_purchase_widget" model="ir.ui.view">
+        <field name="name">res.config.settings.plm.purchase.widget</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="plm.view_plm_settings"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[field[@name='module_plm_purchase_widget']]" position="inside">
+                <div class="mt8">
+                    <label for="plm_purchase_widget_from_state" class="o_light_label"/>
+                    <field name="plm_purchase_widget_from_state"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

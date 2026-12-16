@@ -58,7 +58,9 @@ class ProductProduct(models.Model):
         candidates = self.env["ir.attachment"].search(
             [("id", "in", (documents.ids + children.ids)), ("is_plm", "=", True)]
         )
-        candidates = candidates.filtered(lambda doc: _extension(doc) in WEB3D_PRIORITY)
+        candidates = self._plm_share_candidates(
+            kind, candidates.filtered(lambda doc: _extension(doc) in WEB3D_PRIORITY)
+        )
         return candidates.sorted(
             lambda doc: (WEB3D_PRIORITY.index(_extension(doc)), doc.id)
         )[:1]

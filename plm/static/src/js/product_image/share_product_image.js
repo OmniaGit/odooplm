@@ -17,9 +17,13 @@ import { Many2OnePlmField, many2OnePlmField } from "@plm/js/many2one_widget/many
 export class PlmShareProductImage extends PlmProductImage {
     static template = "plm.PlmShareProductImage";
     static infoKind = "share";
+    // the server methods that list and open the shared documents; a widget
+    // that applies its own rule on the server names its own
+    static listMethod = "get_plm_share_documents";
+    static openMethod = "action_plm_share_open";
 
     async fetchInfo(props) {
-        return this.orm.call(props.resModel, "get_plm_share_documents", [[props.resId]]);
+        return this.orm.call(props.resModel, this.constructor.listMethod, [[props.resId]]);
     }
 
     buttons() {
@@ -42,7 +46,7 @@ export class PlmShareProductImage extends PlmProductImage {
     }
 
     async open(kind) {
-        const action = await this.orm.call(this.props.resModel, "action_plm_share_open", [
+        const action = await this.orm.call(this.props.resModel, this.constructor.openMethod, [
             [this.props.resId],
             kind,
         ]);

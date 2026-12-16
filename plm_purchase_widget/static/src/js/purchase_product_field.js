@@ -6,6 +6,17 @@ import {
 import { PlmShareProductImage } from "@plm/js/product_image/share_product_image";
 
 /**
+ * PlmShareProductImage of the purchase lines: the server gives the documents
+ * from the workflow state of the purchase setting onward.
+ */
+export class PlmPurchaseShareProductImage extends PlmShareProductImage {
+    // its own cache, apart from the sale lines
+    static infoKind = "purchase_share";
+    static listMethod = "get_plm_purchase_documents";
+    static openMethod = "action_plm_purchase_open";
+}
+
+/**
  * The product widget of the purchase order lines, with the image of the
  * product and the buttons of its shared documents (PlmShareProductImage of plm).
  */
@@ -13,7 +24,7 @@ export class PlmPurchaseOrderLineProductField extends AccountProductField {
     static template = "plm_purchase_widget.PurchaseProductField";
     static components = {
         ...AccountProductField.components,
-        PlmProductImage: PlmShareProductImage,
+        PlmProductImage: PlmPurchaseShareProductImage,
     };
 
     plmProductImageProps() {

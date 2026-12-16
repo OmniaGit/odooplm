@@ -48,6 +48,12 @@ class ProductProduct(models.Model):
         A module adds its kind by extending this method and the ones below."""
         return ["pdf"]
 
+    def _plm_share_candidates(self, kind, documents):
+        """The documents of that kind these products may share, before one is
+        chosen; a module narrows them by extending this method
+        (plm_purchase_widget: the workflow state of the purchase setting)."""
+        return documents
+
     def _plm_share_document(self, kind):
         """The document of that kind these products share, one at most."""
         if kind == "pdf":
@@ -57,7 +63,7 @@ class ProductProduct(models.Model):
             # route reads it
             policy = self.env.user._plm_portal_document_policy
             documents = self.mapped("linkeddocuments").filtered(lambda doc: "pdf" in policy(doc))
-            return documents.sorted("id")[:1]
+            return self._plm_share_candidates(kind, documents).sorted("id")[:1]
         return self.env["ir.attachment"]
 
     def _plm_share_url(self, kind, document):
