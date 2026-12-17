@@ -38,3 +38,4 @@ from . import test_share_documents
 # vim:expandtab:smartindent:tabstop=4:softtabstop=4:shiftwidth=4:
 from . import test_doc_bom_flat_sql
 from . import test_save_error
+from . import test_save_relation_empty_bom
