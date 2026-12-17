@@ -1141,6 +1141,8 @@ class MrpBomExtension(models.Model):
                 bom_changed = True
             if mrp_bom_found_id and not mrp_bom_found_id.bom_line_ids:
                 mrp_bom_found_id.unlink()
+                # the BoM is gone: the steps below must not touch it
+                mrp_bom_found_id = self.env["mrp.bom"]
             #
             # notify productions if BOM structure changed
             #
